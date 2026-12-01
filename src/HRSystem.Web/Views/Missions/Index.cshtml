@@ -1,0 +1,706 @@
+﻿@model HRSystem.Web.ViewModels.MissionListViewModel
+
+@{
+    ViewData["Title"] = "Employee Missions";
+}
+
+<div class="container-fluid">
+
+    @* =====================================================
+       SUCCESS / ERROR MESSAGES
+       ===================================================== *@
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm"
+             role="alert">
+
+            <i class="bi bi-check-circle me-2"></i>
+
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm"
+             role="alert">
+
+            <i class="bi bi-exclamation-circle me-2"></i>
+
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+
+        </div>
+    }
+
+
+    @* =====================================================
+       HEADER
+       ===================================================== *@
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+
+            <h2 class="mb-1">
+                <i class="bi bi-briefcase text-success me-2"></i>
+                Employee Missions
+            </h2>
+
+            <p class="text-muted mb-0">
+                Create and manage official employee missions
+            </p>
+
+        </div>
+
+
+        <a asp-area="" asp-controller="Missions"
+           asp-action="Create"
+           class="btn btn-success">
+
+            <i class="bi bi-plus-circle me-1"></i>
+            New Mission
+
+        </a>
+
+    </div>
+
+
+    @* =====================================================
+       FILTER CARD
+       ===================================================== *@
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-white">
+
+            <strong>
+                <i class="bi bi-funnel me-2 text-success"></i>
+                Mission Filters
+            </strong>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <form method="get"
+                  asp-area="" asp-controller="Missions"
+                  asp-action="Index">
+
+                <div class="row g-3">
+
+
+                    @* FROM DATE *@
+
+                    <div class="col-lg-2 col-md-4">
+
+                        <label class="form-label">
+                            From Date
+                        </label>
+
+                        <input type="date"
+                               name="fromDate"
+                               value="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
+                               class="form-control" />
+
+                    </div>
+
+
+                    @* TO DATE *@
+
+                    <div class="col-lg-2 col-md-4">
+
+                        <label class="form-label">
+                            To Date
+                        </label>
+
+                        <input type="date"
+                               name="toDate"
+                               value="@(Model.ToDate?.ToString("yyyy-MM-dd"))"
+                               class="form-control" />
+
+                    </div>
+
+
+                    @* EMPLOYEE *@
+
+                    <div class="col-lg-3 col-md-4">
+
+                        <label class="form-label">
+                            Employee
+                        </label>
+
+                        <select name="employeeCode"
+                                class="form-select">
+
+                            <option value="">
+                                All Employees
+                            </option>
+
+                            @foreach (var employee in Model.Employees)
+                            {
+                                if (employee.Value ==
+                                Model.EmployeeCode?.ToString())
+                                {
+                                    <option value="@employee.Value"
+                                            selected>
+                                        @employee.Text
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@employee.Value">
+                                        @employee.Text
+                                    </option>
+                                }
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    @* STATUS *@
+
+                    <div class="col-lg-2 col-md-4">
+
+                        <label class="form-label">
+                            Status
+                        </label>
+
+                        <select name="status"
+                                class="form-select">
+
+                            @if (Model.Status == "All")
+                            {
+                                <option value="All"
+                                        selected>
+                                    All
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="All">
+                                    All
+                                </option>
+                            }
+
+                            @if (Model.Status == "Pending")
+                            {
+                                <option value="Pending"
+                                        selected>
+                                    Pending
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="Pending">
+                                    Pending
+                                </option>
+                            }
+
+                            @if (Model.Status == "Approved")
+                            {
+                                <option value="Approved"
+                                        selected>
+                                    Approved
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="Approved">
+                                    Approved
+                                </option>
+                            }
+
+                            @if (Model.Status == "Rejected")
+                            {
+                                <option value="Rejected"
+                                        selected>
+                                    Rejected
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="Rejected">
+                                    Rejected
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    @* FILTER BUTTONS *@
+
+                    <div class="col-lg-3 col-md-8 d-flex align-items-end">
+
+                        <button type="submit"
+                                class="btn btn-success me-2">
+
+                            <i class="bi bi-search me-1"></i>
+                            Apply Filter
+
+                        </button>
+
+
+                        <a asp-area="" asp-controller="Missions"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary">
+
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>
+                            Clear
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    @* =====================================================
+       MISSION TABLE
+       ===================================================== *@
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+
+            <strong>
+                <i class="bi bi-list-check me-2 text-success"></i>
+                Mission Records
+            </strong>
+
+            <span class="badge bg-success">
+                @Model.TotalRecords Missions
+            </span>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th>
+                                Mission #
+                            </th>
+
+                            <th>
+                                Employee
+                            </th>
+
+                            <th>
+                                Department
+                            </th>
+
+                            <th>
+                                Description
+                            </th>
+
+                            <th>
+                                Start
+                            </th>
+
+                            <th>
+                                End
+                            </th>
+
+                            <th>
+                                Manager
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                            <th class="text-center">
+                                Actions
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        @if (Model.Records != null &&
+                                                Model.Records.Count > 0)
+                        {
+                            foreach (var item in Model.Records)
+                            {
+                                <tr class="@item.RowClass">
+
+                                    @* MISSION ID *@
+
+                                    <td>
+                                        <strong>
+                                            @item.MissionId
+                                        </strong>
+                                    </td>
+
+
+                                    @* EMPLOYEE *@
+
+                                    <td>
+
+                                        <strong>
+                                            @item.EmployeeCode
+                                        </strong>
+
+                                        <div class="small text-muted">
+                                            @item.EmployeeName
+                                        </div>
+
+                                    </td>
+
+
+                                    @* DEPARTMENT *@
+
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(
+                                                                        item.DepartmentName))
+                                        {
+                                            @item.DepartmentName
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                -
+                                            </span>
+                                        }
+                                    </td>
+
+
+                                    @* DESCRIPTION *@
+
+                                    <td style="min-width:250px;">
+
+                                        <div>
+                                            @item.Description
+                                        </div>
+
+                                        @if (!string.IsNullOrWhiteSpace(
+                                                                        item.Notes))
+                                        {
+                                            <div class="small text-muted mt-1">
+
+                                                <i class="bi bi-chat-left-text me-1"></i>
+                                                @item.Notes
+
+                                            </div>
+                                        }
+
+                                    </td>
+
+
+                                    @* START *@
+
+                                    <td>
+
+                                        <div>
+                                            <i class="bi bi-calendar-event me-1 text-success"></i>
+                                            @(item.StartDate?.ToString("dd/MM/yyyy") ?? "-")
+                                        </div>
+
+                                        <small class="text-muted">
+                                            <i class="bi bi-clock me-1"></i>
+                                            @(item.StartTime?.ToString(@"hh\:mm") ?? "-")
+                                        </small>
+
+                                    </td>
+
+
+                                    @* END *@
+
+                                    <td>
+
+                                        <div>
+                                            <i class="bi bi-calendar-check me-1 text-success"></i>
+                                            @(item.EndDate?.ToString("dd/MM/yyyy") ?? "-")
+                                        </div>
+
+                                        <small class="text-muted">
+                                            <i class="bi bi-clock me-1"></i>
+                                            @(item.EndTime?.ToString(@"hh\:mm") ?? "-")
+                                        </small>
+
+                                    </td>
+
+
+                                    @* MANAGER CONFIRMATION *@
+
+                                    <td>
+
+                                        @if (item.ManagerConfirmed == true)
+                                        {
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-check-circle me-1"></i>
+                                                Confirmed
+                                            </span>
+                                        }
+                                        else if (item.ManagerConfirmed == false)
+                                        {
+                                            <span class="badge bg-danger">
+                                                <i class="bi bi-x-circle me-1"></i>
+                                                Rejected
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="bi bi-hourglass-split me-1"></i>
+                                                Pending
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    @* STATUS *@
+
+                                    <td>
+
+                                        <span class="badge @item.StatusBadgeClass">
+
+                                            @if (item.IsApproved)
+                                            {
+                                                <i class="bi bi-check-circle me-1"></i>
+                                            }
+                                            else if (item.IsRejected)
+                                            {
+                                                <i class="bi bi-x-circle me-1"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-hourglass-split me-1"></i>
+                                            }
+
+                                            @item.StatusText
+
+                                        </span>
+
+                                    </td>
+
+
+                                    @* ACTIONS *@
+
+                                    <td class="text-center text-nowrap">
+
+
+                                        @* VIEW *@
+
+                                        <a asp-area="" asp-controller="Missions"
+                                           asp-action="Details"
+                                           asp-route-id="@item.MissionId"
+                                           class="btn btn-sm btn-outline-secondary"
+                                           title="View Mission">
+
+                                            <i class="bi bi-eye"></i>
+
+                                        </a>
+
+
+                                        @* EDIT / DELETE ONLY WHILE PENDING *@
+
+                                        @if (!item.IsApproved &&
+                                                                        !item.IsRejected)
+                                        {
+
+                                            <a asp-area="" asp-controller="Missions"
+                                               asp-action="Edit"
+                                               asp-route-id="@item.MissionId"
+                                               class="btn btn-sm btn-outline-success"
+                                               title="Edit Mission">
+
+                                                <i class="bi bi-pencil"></i>
+
+                                            </a>
+
+
+                                            <form asp-area="" asp-controller="Missions"
+                                                  asp-action="Delete"
+                                                  asp-route-id="@item.MissionId"
+                                                  method="post"
+                                                  class="d-inline">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-danger"
+                                                        title="Delete Mission"
+                                                        onclick="return confirm('Are you sure you want to delete this mission?');">
+
+                                                    <i class="bi bi-trash"></i>
+
+                                                </button>
+
+                                            </form>
+
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+
+                                <td colspan="9"
+                                    class="text-center text-muted py-5">
+
+                                    <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+
+                                    <div>
+                                        No missions matched the selected filters.
+                                    </div>
+
+                                    <a asp-area="" asp-controller="Missions"
+                                       asp-action="Create"
+                                       class="btn btn-success btn-sm mt-3">
+
+                                        <i class="bi bi-plus-circle me-1"></i>
+                                        Create Mission
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            @* =====================================================
+               PAGINATION
+               ===================================================== *@
+
+            @if (Model.TotalPages > 1)
+            {
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4">
+
+                    <div class="text-muted">
+
+                        Page
+                        <strong>@Model.Page</strong>
+                        of
+                        <strong>@Model.TotalPages</strong>
+
+                    </div>
+
+
+                    <ul class="pagination mb-0">
+
+                        @* PREVIOUS *@
+
+                        <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
+
+                            @if (Model.HasPreviousPage)
+                            {
+                                <a class="page-link" asp-area=""
+                                   asp-controller="Missions"
+                                   asp-action="Index"
+                                   asp-route-page="@(Model.Page - 1)"
+                                   asp-route-fromDate="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
+                                   asp-route-toDate="@(Model.ToDate?.ToString("yyyy-MM-dd"))"
+                                   asp-route-employeeCode="@Model.EmployeeCode"
+                                   asp-route-status="@Model.Status">
+
+                                    Previous
+
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="page-link">
+                                    Previous
+                                </span>
+                            }
+
+                        </li>
+
+
+                        @* CURRENT PAGE *@
+
+                        <li class="page-item active">
+
+                            <span class="page-link bg-success border-success">
+                                @Model.Page
+                            </span>
+
+                        </li>
+
+
+                        @* NEXT *@
+
+                        <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
+
+                            @if (Model.HasNextPage)
+                            {
+                                <a class="page-link"
+                                   asp-controller="Missions"
+                                   asp-action="Index"
+                                   asp-route-page="@(Model.Page + 1)"
+                                   asp-route-fromDate="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
+                                   asp-route-toDate="@(Model.ToDate?.ToString("yyyy-MM-dd"))"
+                                   asp-route-employeeCode="@Model.EmployeeCode"
+                                   asp-route-status="@Model.Status">
+
+                                    Next
+
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="page-link">
+                                    Next
+                                </span>
+                            }
+
+                        </li>
+
+                    </ul>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

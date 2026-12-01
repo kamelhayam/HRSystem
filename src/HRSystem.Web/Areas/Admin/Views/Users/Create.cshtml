@@ -1,0 +1,762 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@using System.Linq
+
+@model HRSystem.Web.Areas.Admin.Controllers.UserCreateViewModel
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewData["Title"] = "Create User";
+
+    var employeeItems =
+        ViewBag.Employees as IEnumerable<SelectListItem>
+        ?? Enumerable.Empty<SelectListItem>();
+
+    var roleItems =
+        ViewBag.Roles as IEnumerable<SelectListItem>
+        ?? Enumerable.Empty<SelectListItem>();
+}
+<link href="~/css/admin/users/user_create.css" asp-append-version="true" rel="stylesheet" />
+
+<div class="container-fluid py-4 create-user-page">
+
+    @* =========================================================
+       HEADER
+       ========================================================= *@
+
+    <div class="page-header mb-4">
+
+        <div class="page-header-content">
+
+            <div class="page-header-main">
+
+                <div class="header-icon">
+                    <i class="bi bi-person-plus-fill"></i>
+                </div>
+
+                <div>
+
+                    <h1 class="page-title">
+                        Create User Account
+                    </h1>
+
+                    <p class="page-subtitle">
+                        Select an employee from the HR employee list,
+                        then create the employee's application account.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <a href="@Url.Action("Index", "Users", new { area = "Admin" })"
+               class="back-button">
+
+                <i class="bi bi-arrow-left"></i>
+                Back to Users
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    @* =========================================================
+       FORM
+       ========================================================= *@
+
+    <form action="@Url.Action("Create", "Users", new { area = "Admin" })"
+          method="post"
+          id="createUserForm">
+
+        @Html.AntiForgeryToken()
+
+
+        <div class="row g-4">
+
+            @* =====================================================
+               MAIN
+               ===================================================== *@
+
+            <div class="col-12 col-xl-8">
+
+                <div class="form-panel">
+
+                    <div class="form-panel-header">
+
+                        <div class="panel-icon">
+                            <i class="bi bi-person-vcard"></i>
+                        </div>
+
+                        <div>
+
+                            <div class="panel-title">
+                                Account Information
+                            </div>
+
+                            <div class="panel-description">
+                                Fields marked with an asterisk are required.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-body">
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="validation-summary-errors">
+                        </div>
+
+
+                        @* =================================================
+                           1. EMPLOYEE
+                           ================================================= *@
+
+                        <div class="form-section">
+
+                            <div class="section-heading">
+
+                                <div class="section-number">
+                                    1
+                                </div>
+
+                                <div>
+
+                                    <div class="section-title">
+                                        Employee Connection
+                                    </div>
+
+                                    <div class="section-description">
+                                        Search by employee name or employee code.
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="row g-3">
+
+                                <div class="col-12">
+
+                                    <label for="EmployeeSearch"
+                                           class="form-label">
+
+                                        Employee
+
+                                        <span class="required-mark">
+                                            *
+                                        </span>
+
+                                    </label>
+
+
+                                    <div class="employee-picker">
+
+                                        @* SEARCH BOX *@
+
+                                        <div class="employee-search-container">
+
+                                            <i class="bi bi-search employee-search-icon"></i>
+
+                                            <input type="text"
+                                                   id="EmployeeSearch"
+                                                   class="form-control employee-search-input"
+                                                   placeholder="Type employee name or employee code..."
+                                                   autocomplete="off" />
+
+                                            <button type="button"
+                                                    id="ClearEmployeeSearch"
+                                                    class="employee-clear-button"
+                                                    title="Clear employee search"
+                                                    aria-label="Clear employee search">
+
+                                                <i class="bi bi-x-lg"></i>
+
+                                            </button>
+
+                                        </div>
+
+
+                                        @* RESULT HEADER *@
+
+                                        <div class="employee-results-header">
+
+                                            <span>
+                                                <i class="bi bi-people me-1"></i>
+                                                Employee List
+                                            </span>
+
+                                            <span id="EmployeeResultCount"
+                                                  class="employee-count">
+                                                0 employees
+                                            </span>
+
+                                        </div>
+
+
+                                        @*
+                                            IMPORTANT:
+                                            These options come from
+                                            ViewBag.Employees.
+
+                                            Do not use Model.Employees here.
+                                        *@
+
+                                        <select id="EmployeeCode"
+                                                name="EmployeeCode"
+                                                class="employee-results"
+                                                size="7"
+                                                aria-label="Employee list">
+
+                                            @foreach (var employee in employeeItems)
+                                            {
+                                                bool selected =
+                                                employee.Selected ||
+                                                employee.Value ==
+                                                Model.EmployeeCode?.ToString();
+
+                                                if (selected)
+                                                {
+                                                    <option value="@employee.Value"
+                                                            selected>
+                                                        @employee.Text
+                                                    </option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@employee.Value">
+                                                        @employee.Text
+                                                    </option>
+                                                }
+                                            }
+
+                                        </select>
+
+
+                                        @* NO RESULTS *@
+
+                                        <div id="NoEmployeeResults"
+                                             class="employee-no-results">
+
+                                            <i class="bi bi-search"></i>
+
+                                            <strong>
+                                                No employees found
+                                            </strong>
+
+                                            <small>
+                                                Try another employee name or employee code.
+                                            </small>
+
+                                        </div>
+
+
+                                        @* CURRENT SELECTION *@
+
+                                        <div id="SelectedEmployeeBox"
+                                             class="selected-employee">
+
+                                            <div>
+
+                                                <div class="selected-employee-label">
+                                                    Selected Employee
+                                                </div>
+
+                                                <div id="SelectedEmployeeName"
+                                                     class="selected-employee-name">
+                                                </div>
+
+                                            </div>
+
+                                            <i class="bi bi-check-circle-fill"></i>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <span asp-validation-for="EmployeeCode"
+                                          class="text-danger">
+                                    </span>
+
+
+                                    <div class="field-help">
+                                        Type part of the employee name or employee
+                                        code. The list filters immediately while typing.
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        @* =================================================
+                           2. LOGIN INFORMATION
+                           ================================================= *@
+
+                        <div class="form-section">
+
+                            <div class="section-heading">
+
+                                <div class="section-number">
+                                    2
+                                </div>
+
+                                <div>
+
+                                    <div class="section-title">
+                                        Login Information
+                                    </div>
+
+                                    <div class="section-description">
+                                        Configure the username and email address.
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="row g-3">
+
+                                <div class="col-12 col-md-6">
+
+                                    <label asp-for="UserName"
+                                           class="form-label">
+
+                                        Username
+
+                                        <span class="required-mark">
+                                            *
+                                        </span>
+
+                                    </label>
+
+
+                                    <div class="input-group">
+
+                                        <span class="input-group-text">
+                                            <i class="bi bi-person"></i>
+                                        </span>
+
+                                        <input asp-for="UserName"
+                                               class="form-control"
+                                               autocomplete="username"
+                                               placeholder="Enter username" />
+
+                                    </div>
+
+
+                                    <span asp-validation-for="UserName"
+                                          class="text-danger">
+                                    </span>
+
+                                </div>
+
+
+                                <div class="col-12 col-md-6">
+
+                                    <label asp-for="Email"
+                                           class="form-label">
+
+                                        Email Address
+
+                                        <span class="required-mark">
+                                            *
+                                        </span>
+
+                                    </label>
+
+
+                                    <div class="input-group">
+
+                                        <span class="input-group-text">
+                                            <i class="bi bi-envelope"></i>
+                                        </span>
+
+                                        <input asp-for="Email"
+                                               class="form-control"
+                                               type="email"
+                                               autocomplete="email"
+                                               placeholder="name@example.com" />
+
+                                    </div>
+
+
+                                    <span asp-validation-for="Email"
+                                          class="text-danger">
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        @* =================================================
+                           3. SECURITY
+                           ================================================= *@
+
+                        <div class="form-section">
+
+                            <div class="section-heading">
+
+                                <div class="section-number">
+                                    3
+                                </div>
+
+                                <div>
+
+                                    <div class="section-title">
+                                        Role and Security
+                                    </div>
+
+                                    <div class="section-description">
+                                        Assign a security role and initial password.
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="row g-3">
+
+
+                                @* ROLE *@
+
+                                <div class="col-12">
+
+                                    <label for="Role"
+                                           class="form-label">
+
+                                        System Role
+
+                                        <span class="required-mark">
+                                            *
+                                        </span>
+
+                                    </label>
+
+
+                                    <select id="Role"
+                                            name="Role"
+                                            class="form-select">
+
+                                        <option value="">
+                                            -- Select Role --
+                                        </option>
+
+
+                                        @foreach (var role in roleItems)
+                                        {
+                                            bool selected =
+                                            role.Selected ||
+                                            role.Value == Model.Role;
+
+                                            if (selected)
+                                            {
+                                                <option value="@role.Value"
+                                                        selected>
+                                                    @role.Text
+                                                </option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@role.Value">
+                                                    @role.Text
+                                                </option>
+                                            }
+                                        }
+
+                                    </select>
+
+
+                                    <span asp-validation-for="Role"
+                                          class="text-danger">
+                                    </span>
+
+                                </div>
+
+
+                                @* PASSWORD *@
+
+                                <div class="col-12 col-md-6">
+
+                                    <label asp-for="Password"
+                                           class="form-label">
+
+                                        Password
+
+                                        <span class="required-mark">
+                                            *
+                                        </span>
+
+                                    </label>
+
+
+                                    <div class="password-wrapper">
+
+                                        <input asp-for="Password"
+                                               id="Password"
+                                               type="password"
+                                               class="form-control"
+                                               autocomplete="new-password"
+                                               placeholder="Enter password" />
+
+                                        <button type="button"
+                                                class="password-toggle"
+                                                data-target="Password"
+                                                aria-label="Show or hide password">
+
+                                            <i class="bi bi-eye"></i>
+
+                                        </button>
+
+                                    </div>
+
+
+                                    <span asp-validation-for="Password"
+                                          class="text-danger">
+                                    </span>
+
+                                </div>
+
+
+                                @* CONFIRM PASSWORD *@
+
+                                <div class="col-12 col-md-6">
+
+                                    <label asp-for="ConfirmPassword"
+                                           class="form-label">
+
+                                        Confirm Password
+
+                                        <span class="required-mark">
+                                            *
+                                        </span>
+
+                                    </label>
+
+
+                                    <div class="password-wrapper">
+
+                                        <input asp-for="ConfirmPassword"
+                                               id="ConfirmPassword"
+                                               type="password"
+                                               class="form-control"
+                                               autocomplete="new-password"
+                                               placeholder="Confirm password" />
+
+                                        <button type="button"
+                                                class="password-toggle"
+                                                data-target="ConfirmPassword"
+                                                aria-label="Show or hide password">
+
+                                            <i class="bi bi-eye"></i>
+
+                                        </button>
+
+                                    </div>
+
+
+                                    <span asp-validation-for="ConfirmPassword"
+                                          class="text-danger">
+                                    </span>
+
+                                </div>
+
+
+                                <div class="col-12">
+
+                                    <div class="password-requirements">
+
+                                        <div class="fw-semibold mb-1">
+                                            Password Requirements
+                                        </div>
+
+                                        <div>
+                                            Minimum 6 characters.
+                                        </div>
+
+                                        <div>
+                                            Additional rules follow the ASP.NET Core
+                                            Identity password configuration.
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                @* ACTIVE ACCOUNT *@
+
+                                <div class="col-12">
+
+                                    <div class="account-status-box">
+
+                                        <div>
+
+                                            <div class="status-title">
+                                                Active Account
+                                            </div>
+
+                                            <div class="status-description">
+                                                When enabled, the employee can sign in
+                                                after the account has been created.
+                                            </div>
+
+                                        </div>
+
+
+                                        <div class="form-check form-switch m-0">
+
+                                            <input asp-for="IsActive"
+                                                   class="form-check-input"
+                                                   type="checkbox"
+                                                   role="switch" />
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    @* =================================================
+                       ACTIONS
+                       ================================================= *@
+
+                    <div class="form-actions">
+
+                        <a href="@Url.Action("Index", "Users", new { area = "Admin" })"
+                           class="cancel-button">
+
+                            <i class="bi bi-x-lg"></i>
+                            Cancel
+
+                        </a>
+
+
+                        <button type="submit"
+                                id="submitButton"
+                                class="submit-button">
+
+                            <i class="bi bi-person-plus"></i>
+
+                            <span id="submitButtonText">
+                                Create User
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            @* =====================================================
+               SIDEBAR
+               ===================================================== *@
+
+            <div class="col-12 col-xl-4">
+
+                <div class="sidebar-card">
+
+                    <div class="sidebar-title">
+                        <i class="bi bi-person-vcard"></i>
+                        Employee Connection
+                    </div>
+
+                    <p class="sidebar-text">
+                        Every application account is connected to an
+                        existing employee using the employee code.
+                    </p>
+
+                </div>
+
+
+                <div class="sidebar-card">
+
+                    <div class="sidebar-title">
+                        <i class="bi bi-shield-check"></i>
+                        User Roles
+                    </div>
+
+                    <ul class="role-list">
+
+                        @if (User.IsInRole("SuperAdmin"))
+                        {
+                            <li>
+                                <strong>SuperAdmin:</strong>
+                                Full system and security administration.
+                            </li>
+                        }
+
+                        <li>
+                            <strong>Admin:</strong>
+                            HR administration and user management.
+                        </li>
+
+                        <li>
+                            <strong>Manager:</strong>
+                            Department access and request approvals.
+                        </li>
+
+                        <li>
+                            <strong>Employee:</strong>
+                            Employee self-service access.
+                        </li>
+
+                    </ul>
+
+                </div>
+
+
+                <div class="sidebar-card">
+
+                    <div class="sidebar-title">
+                        <i class="bi bi-lock"></i>
+                        Security
+                    </div>
+
+                    <p class="sidebar-text">
+                        Passwords are handled through ASP.NET Core Identity.
+                        They should never be written directly to your
+                        HR employee database.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="/js/user_create.js"></script>
+}

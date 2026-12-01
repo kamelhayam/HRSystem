@@ -1,0 +1,351 @@
+﻿@model HRSystem.Web.ViewModels.MissionRequestViewModel
+
+@* =====================================================
+   VALIDATION SUMMARY
+   ===================================================== *@
+
+<div asp-validation-summary="ModelOnly"
+     class="alert alert-danger">
+</div>
+
+
+@* =====================================================
+   MISSION ID - USED FOR EDIT
+   ===================================================== *@
+
+<input asp-for="MissionId"
+       type="hidden" />
+
+
+<div class="row g-4">
+
+
+    @* =====================================================
+       EMPLOYEE
+       ===================================================== *@
+
+    @* =====================================================
+   EMPLOYEE - SEARCHABLE
+   ===================================================== *@
+
+    @* =====================================================
+   EMPLOYEE - SEARCHABLE
+   ===================================================== *@
+
+    <div class="col-md-6">
+
+        <label asp-for="EmployeeCode"
+               class="form-label fw-semibold">
+            Employee
+            <span class="text-danger">*</span>
+        </label>
+
+        <input type="text"
+               id="EmployeeSearch"
+               class="form-control"
+               placeholder="Type employee name or code..."
+               autocomplete="off" />
+
+        <select asp-for="EmployeeCode"
+                asp-items="Model.Employees"
+                id="EmployeeCode"
+                class="form-select mt-2"
+                size="6">
+        </select>
+
+        <span asp-validation-for="EmployeeCode"
+              class="text-danger small">
+        </span>
+
+        <div class="form-text">
+            Type employee name or employee code, then select the employee.
+        </div>
+
+    </div>
+    @* =====================================================
+       DESCRIPTION
+       ===================================================== *@
+
+    <div class="col-md-6">
+
+        <label asp-for="Description"
+               class="form-label fw-semibold">
+
+            Mission Description
+            <span class="text-danger">*</span>
+
+        </label>
+
+        <input asp-for="Description"
+               class="form-control"
+               placeholder="Example: Official mission to Maadi warehouse" />
+
+        <span asp-validation-for="Description"
+              class="text-danger small">
+        </span>
+
+        <div class="form-text">
+            Enter the purpose or description of the official mission.
+        </div>
+
+    </div>
+
+
+    @* =====================================================
+       START DATE
+       ===================================================== *@
+
+    <div class="col-md-3">
+
+        <label asp-for="StartDate"
+               class="form-label fw-semibold">
+
+            Start Date
+            <span class="text-danger">*</span>
+
+        </label>
+
+        <div class="input-group">
+
+            <span class="input-group-text">
+                <i class="bi bi-calendar-event text-success"></i>
+            </span>
+
+            <input asp-for="StartDate"
+                   type="date"
+                   class="form-control" />
+
+        </div>
+
+        <span asp-validation-for="StartDate"
+              class="text-danger small">
+        </span>
+
+    </div>
+
+
+    @* =====================================================
+       START TIME
+       ===================================================== *@
+
+    <div class="col-md-3">
+
+        <label asp-for="StartTime"
+               class="form-label fw-semibold">
+
+            Start Time
+            <span class="text-danger">*</span>
+
+        </label>
+
+        <div class="input-group">
+
+            <span class="input-group-text">
+                <i class="bi bi-clock text-success"></i>
+            </span>
+
+            <input asp-for="StartTime"
+                   type="time"
+                   step="60"
+                   class="form-control" />
+
+        </div>
+
+        <span asp-validation-for="StartTime"
+              class="text-danger small">
+        </span>
+
+    </div>
+
+
+    @* =====================================================
+       END DATE
+       ===================================================== *@
+
+    <div class="col-md-3">
+
+        <label asp-for="EndDate"
+               class="form-label fw-semibold">
+
+            End Date
+            <span class="text-danger">*</span>
+
+        </label>
+
+        <div class="input-group">
+
+            <span class="input-group-text">
+                <i class="bi bi-calendar-check text-success"></i>
+            </span>
+
+            <input asp-for="EndDate"
+                   type="date"
+                   class="form-control" />
+
+        </div>
+
+        <span asp-validation-for="EndDate"
+              class="text-danger small">
+        </span>
+
+    </div>
+
+
+    @* =====================================================
+       END TIME
+       ===================================================== *@
+
+    <div class="col-md-3">
+
+        <label asp-for="EndTime"
+               class="form-label fw-semibold">
+
+            End Time
+            <span class="text-danger">*</span>
+
+        </label>
+
+        <div class="input-group">
+
+            <span class="input-group-text">
+                <i class="bi bi-clock-history text-success"></i>
+            </span>
+
+            <input asp-for="EndTime"
+                   type="time"
+                   step="60"
+                   class="form-control" />
+
+        </div>
+
+        <span asp-validation-for="EndTime"
+              class="text-danger small">
+        </span>
+
+    </div>
+
+
+    @* =====================================================
+       MISSION PERIOD INFORMATION
+       ===================================================== *@
+
+    <div class="col-12">
+
+        <div class="alert alert-light border mb-0">
+
+            <div class="d-flex align-items-start">
+
+                <i class="bi bi-info-circle text-success me-2 mt-1"></i>
+
+                <div>
+
+                    <strong>
+                        Mission Period
+                    </strong>
+
+                    <div class="small text-muted">
+                        For a same-day mission, the End Time must be later
+                        than the Start Time. Multi-day missions may have
+                        different start and end times.
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    @* =====================================================
+       NOTES
+       ===================================================== *@
+
+    <div class="col-12">
+
+        <label asp-for="Notes"
+               class="form-label fw-semibold">
+            Notes
+        </label>
+
+        <textarea asp-for="Notes"
+                  class="form-control"
+                  rows="4"
+                  placeholder="Enter any additional mission notes...">
+        </textarea>
+
+        <span asp-validation-for="Notes"
+              class="text-danger small">
+        </span>
+
+        <div class="form-text">
+            Optional additional information about the mission.
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const searchBox = document.getElementById("EmployeeSearch");
+        const employeeSelect = document.getElementById("EmployeeCode");
+
+        if (!searchBox || !employeeSelect) {
+            return;
+        }
+
+        const employees = Array.from(employeeSelect.options).map(function (option) {
+            return {
+                value: option.value,
+                text: option.text
+            };
+        });
+
+        function filterEmployees() {
+
+            const searchText = searchBox.value
+                .toLowerCase()
+                .trim();
+
+            employeeSelect.innerHTML = "";
+
+            const filteredEmployees = employees.filter(function (employee) {
+
+                if (!searchText) {
+                    return true;
+                }
+
+                return employee.text
+                    .toLowerCase()
+                    .includes(searchText);
+            });
+
+            filteredEmployees.forEach(function (employee) {
+
+                const option = document.createElement("option");
+
+                option.value = employee.value;
+                option.text = employee.text;
+
+                employeeSelect.appendChild(option);
+            });
+        }
+
+        searchBox.addEventListener("input", filterEmployees);
+
+        employeeSelect.addEventListener("change", function () {
+
+            const selectedOption =
+                employeeSelect.options[employeeSelect.selectedIndex];
+
+            if (selectedOption) {
+                searchBox.value = selectedOption.text;
+            }
+
+        });
+
+    });
+</script>

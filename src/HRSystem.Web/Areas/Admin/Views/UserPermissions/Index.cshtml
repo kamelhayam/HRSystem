@@ -1,0 +1,1393 @@
+﻿@using System.Linq
+@model HRSystem.Web.Areas.Admin.Controllers.UserPermissionsIndexViewModel
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "User Permissions";
+
+    var modules = Model?.Modules
+        ?? new List<HRSystem.Web.Areas.Admin.Controllers.PermissionModuleViewModel>();
+
+    int moduleCount = modules.Count;
+
+    int functionCount = modules
+        .Sum(module => module.Functions?.Count ?? 0);
+}
+
+<style>
+    /* =========================================================
+       USER PERMISSIONS INDEX
+       ========================================================= */
+
+    .user-permissions-page {
+        --primary: #198754;
+        --primary-dark: #146c43;
+        --primary-darker: #0f5132;
+        --primary-light: #e8f5ee;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --surface: #ffffff;
+        --background: #f8faf9;
+        --danger: #dc3545;
+        --warning: #d97706;
+    }
+
+    /* =========================================================
+       HEADER
+       ========================================================= */
+
+    .user-permissions-page .page-header {
+        position: relative;
+        overflow: hidden;
+        padding: 28px;
+        color: #fff;
+        background: linear-gradient(
+            135deg,
+            var(--primary) 0%,
+            var(--primary-darker) 100%
+        );
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(25, 135, 84, .18);
+    }
+
+    .user-permissions-page .page-header::before,
+    .user-permissions-page .page-header::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, .07);
+        pointer-events: none;
+    }
+
+    .user-permissions-page .page-header::before {
+        width: 160px;
+        height: 160px;
+        right: 110px;
+        bottom: -110px;
+    }
+
+    .user-permissions-page .page-header::after {
+        width: 220px;
+        height: 220px;
+        right: -70px;
+        top: -100px;
+    }
+
+    .user-permissions-page .page-header-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    .user-permissions-page .page-header-main {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        min-width: 0;
+    }
+
+    .user-permissions-page .header-icon {
+        width: 54px;
+        height: 54px;
+        min-width: 54px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        background: rgba(255, 255, 255, .15);
+        border: 1px solid rgba(255, 255, 255, .20);
+        border-radius: 14px;
+        font-size: 24px;
+    }
+
+    .user-permissions-page .page-title {
+        margin: 0 0 5px;
+        font-size: 27px;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .user-permissions-page .page-subtitle {
+        max-width: 720px;
+        margin: 0;
+        color: rgba(255, 255, 255, .85);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .user-permissions-page .header-actions {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .user-permissions-page .header-button {
+        min-height: 42px;
+        padding: 10px 15px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .user-permissions-page .dashboard-button {
+        color: #fff;
+        background: rgba(255, 255, 255, .13);
+        border: 1px solid rgba(255, 255, 255, .30);
+    }
+
+    .user-permissions-page .dashboard-button:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, .22);
+    }
+
+    .user-permissions-page .users-button {
+        color: var(--primary-darker);
+        background: #fff;
+        border: 1px solid #fff;
+    }
+
+    .user-permissions-page .users-button:hover {
+        color: var(--primary-darker);
+        background: #f3fff8;
+    }
+
+    /* =========================================================
+       ALERTS
+       ========================================================= */
+
+    .user-permissions-page .custom-alert {
+        padding: 15px 17px;
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        border-radius: 12px;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .user-permissions-page .custom-alert-success {
+        color: #166534;
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+    }
+
+    .user-permissions-page .custom-alert-danger {
+        color: #991b1b;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+    }
+
+    .user-permissions-page .custom-alert-info {
+        color: #1e3a5f;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+    }
+
+    /* =========================================================
+       SUMMARY CARDS
+       ========================================================= */
+
+    .user-permissions-page .summary-card {
+        height: 100%;
+        padding: 18px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, .04);
+    }
+
+    .user-permissions-page .summary-icon {
+        width: 46px;
+        height: 46px;
+        min-width: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        background: var(--primary-light);
+        border-radius: 12px;
+        font-size: 20px;
+    }
+
+    .user-permissions-page .summary-number {
+        color: var(--text);
+        font-size: 23px;
+        font-weight: 750;
+        line-height: 1.1;
+    }
+
+    .user-permissions-page .summary-label {
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 12.5px;
+    }
+
+    /* =========================================================
+       TOOLBAR
+       ========================================================= */
+
+    .user-permissions-page .toolbar {
+        padding: 18px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, .04);
+    }
+
+    .user-permissions-page .toolbar-title {
+        margin-bottom: 13px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .user-permissions-page .search-wrapper {
+        position: relative;
+    }
+
+    .user-permissions-page .search-icon {
+        position: absolute;
+        top: 50%;
+        left: 14px;
+        z-index: 2;
+        transform: translateY(-50%);
+        color: #64748b;
+    }
+
+    .user-permissions-page .search-input {
+        width: 100%;
+        min-height: 44px;
+        padding: 9px 42px;
+        color: #334155;
+        background: #fff;
+        border: 1px solid #dbe1e8;
+        border-radius: 10px;
+        font-size: 13px;
+    }
+
+    .user-permissions-page .search-input:focus {
+        outline: none;
+        border-color: #7bc79c;
+        box-shadow: 0 0 0 .2rem rgba(25, 135, 84, .12);
+    }
+
+    .user-permissions-page .clear-search {
+        position: absolute;
+        top: 50%;
+        right: 7px;
+        width: 32px;
+        height: 32px;
+        transform: translateY(-50%);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        color: #64748b;
+        background: transparent;
+        border: 0;
+        border-radius: 8px;
+    }
+
+    .user-permissions-page .clear-search:hover {
+        color: var(--primary);
+        background: var(--primary-light);
+    }
+
+    .user-permissions-page .search-result-text {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 11.5px;
+    }
+
+    /* =========================================================
+       ROLE DEFAULTS
+       ========================================================= */
+
+    .user-permissions-page .role-defaults-panel {
+        padding: 18px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, .04);
+    }
+
+    .user-permissions-page .role-default-title {
+        margin-bottom: 12px;
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .user-permissions-page .role-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .user-permissions-page .role-button {
+        min-height: 38px;
+        padding: 8px 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        color: #475569;
+        background: #fff;
+        border: 1px solid #dbe1e8;
+        border-radius: 9px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .user-permissions-page .role-button:hover,
+    .user-permissions-page .role-button.active {
+        color: #fff;
+        background: var(--primary);
+        border-color: var(--primary);
+    }
+
+    .user-permissions-page .role-preview-text {
+        min-height: 20px;
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 11.5px;
+    }
+
+    /* =========================================================
+       MODULE CARDS
+       ========================================================= */
+
+    .user-permissions-page .module-card {
+        height: 100%;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: 0 5px 18px rgba(15, 23, 42, .04);
+        transition:
+            transform .2s ease,
+            box-shadow .2s ease,
+            border-color .2s ease;
+    }
+
+    .user-permissions-page .module-card:hover {
+        transform: translateY(-3px);
+        border-color: #b7dfc9;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, .08);
+    }
+
+    .user-permissions-page .module-header {
+        padding: 17px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: #fbfdfc;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .user-permissions-page .module-name {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text);
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .user-permissions-page .module-icon {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        background: var(--primary-light);
+        border-radius: 10px;
+        font-size: 17px;
+    }
+
+    .user-permissions-page .module-count {
+        padding: 5px 9px;
+        color: var(--primary-dark);
+        background: var(--primary-light);
+        border-radius: 20px;
+        font-size: 10.5px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .user-permissions-page .function-list {
+        padding: 5px 18px;
+    }
+
+    .user-permissions-page .function-item {
+        padding: 14px 0;
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .user-permissions-page .function-item:last-child {
+        border-bottom: 0;
+    }
+
+    .user-permissions-page .function-icon {
+        width: 35px;
+        height: 35px;
+        min-width: 35px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        background: var(--primary-light);
+        border-radius: 9px;
+        font-size: 15px;
+    }
+
+    .user-permissions-page .function-content {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .user-permissions-page .function-name {
+        color: var(--text);
+        font-size: 12.5px;
+        font-weight: 700;
+    }
+
+    .user-permissions-page .function-description {
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 11.5px;
+        line-height: 1.5;
+    }
+
+    .user-permissions-page .function-key {
+        display: inline-block;
+        margin-top: 6px;
+        padding: 3px 7px;
+        color: #475569;
+        background: #f1f5f9;
+        border-radius: 6px;
+        font-family: Consolas, monospace;
+        font-size: 10px;
+    }
+
+    .user-permissions-page .preview-indicator {
+        display: none;
+        width: 20px;
+        height: 20px;
+        min-width: 20px;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        background: var(--primary);
+        border-radius: 50%;
+        font-size: 11px;
+    }
+
+    .user-permissions-page .function-item.preview-allowed {
+        margin-right: -18px;
+        margin-left: -18px;
+        padding-right: 18px;
+        padding-left: 18px;
+        background: #f0fdf4;
+    }
+
+    .user-permissions-page
+    .function-item.preview-allowed
+    .preview-indicator {
+        display: flex;
+    }
+
+    /* =========================================================
+       EMPTY STATE
+       ========================================================= */
+
+    .user-permissions-page .empty-state {
+        padding: 50px 20px;
+        text-align: center;
+        background: #fff;
+        border: 1px dashed #cbd5e1;
+        border-radius: 16px;
+    }
+
+    .user-permissions-page .empty-icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        background: var(--primary-light);
+        border-radius: 50%;
+        font-size: 26px;
+    }
+
+    .user-permissions-page .empty-title {
+        color: var(--text);
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    .user-permissions-page .empty-text {
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 12.5px;
+    }
+
+    /* =========================================================
+       RESPONSIVE
+       ========================================================= */
+
+    @@media (max-width: 991.98px) {
+        .user-permissions-page {
+            padding-right: 10px !important;
+            padding-left: 10px !important;
+        }
+
+        .user-permissions-page .page-header {
+            padding: 24px;
+        }
+
+        .user-permissions-page .page-title {
+            font-size: 24px;
+        }
+    }
+
+    @@media (max-width: 767.98px) {
+        .user-permissions-page {
+            padding-top: 15px !important;
+            padding-right: 7px !important;
+            padding-left: 7px !important;
+        }
+
+        .user-permissions-page .page-header {
+            padding: 20px;
+            border-radius: 14px;
+        }
+
+        .user-permissions-page .page-header-content {
+            display: block;
+        }
+
+        .user-permissions-page .page-header-main {
+            align-items: flex-start;
+        }
+
+        .user-permissions-page .page-title {
+            font-size: 21px;
+        }
+
+        .user-permissions-page .page-subtitle {
+            font-size: 12.5px;
+        }
+
+        .user-permissions-page .header-icon {
+            width: 45px;
+            height: 45px;
+            min-width: 45px;
+            font-size: 20px;
+        }
+
+        .user-permissions-page .header-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            margin-top: 17px;
+        }
+
+        .user-permissions-page .header-button {
+            width: 100%;
+        }
+
+        .user-permissions-page .module-card:hover {
+            transform: none;
+        }
+    }
+
+    @@media (max-width: 575.98px) {
+        .user-permissions-page .page-header-main {
+            display: block;
+        }
+
+        .user-permissions-page .header-icon {
+            margin-bottom: 12px;
+        }
+
+        .user-permissions-page .header-actions {
+            grid-template-columns: 1fr;
+        }
+
+        .user-permissions-page .role-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+</style>
+
+
+<div class="container-fluid py-4 user-permissions-page">
+
+    @* =========================================================
+       HEADER
+       ========================================================= *@
+
+    <div class="page-header mb-4">
+
+        <div class="page-header-content">
+
+            <div class="page-header-main">
+
+                <div class="header-icon">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </div>
+
+                <div>
+
+                    <h1 class="page-title">
+                        User Permissions
+                    </h1>
+
+                    <p class="page-subtitle">
+                        Review the HR system function catalog and role-default
+                        access definitions used by the Admin Control Panel.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="header-actions">
+
+                <a href="@Url.Action("Index", "Dashboard", new { area = "Admin" })"
+                   class="header-button dashboard-button">
+
+                    <i class="bi bi-grid"></i>
+                    Dashboard
+
+                </a>
+
+
+                <a href="@Url.Action("Index", "Users", new { area = "Admin" })"
+                   class="header-button users-button">
+
+                    <i class="bi bi-people"></i>
+                    Users
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    @* =========================================================
+       MESSAGES
+       ========================================================= *@
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="custom-alert custom-alert-success mb-3"
+             role="alert">
+
+            <i class="bi bi-check-circle-fill"></i>
+
+            <div>
+                @TempData["SuccessMessage"]
+            </div>
+
+        </div>
+    }
+
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="custom-alert custom-alert-danger mb-3"
+             role="alert">
+
+            <i class="bi bi-exclamation-circle-fill"></i>
+
+            <div>
+                @TempData["ErrorMessage"]
+            </div>
+
+        </div>
+    }
+
+
+    <div class="custom-alert custom-alert-info mb-4"
+         role="alert">
+
+        <i class="bi bi-info-circle-fill"></i>
+
+        <div>
+            This page currently displays the configured permission catalog.
+            The controller must be connected to the same custom Identity user
+            type used by the Users module before individual user accounts can
+            be listed and edited here.
+        </div>
+
+    </div>
+
+
+    @* =========================================================
+       SUMMARY
+       ========================================================= *@
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-sm-6 col-lg-4">
+
+            <div class="summary-card">
+
+                <div class="summary-icon">
+                    <i class="bi bi-grid-3x3-gap"></i>
+                </div>
+
+                <div>
+
+                    <div class="summary-number">
+                        @moduleCount
+                    </div>
+
+                    <div class="summary-label">
+                        HR Modules
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-12 col-sm-6 col-lg-4">
+
+            <div class="summary-card">
+
+                <div class="summary-icon">
+                    <i class="bi bi-key"></i>
+                </div>
+
+                <div>
+
+                    <div class="summary-number">
+                        @functionCount
+                    </div>
+
+                    <div class="summary-label">
+                        System Functions
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-12 col-sm-6 col-lg-4">
+
+            <div class="summary-card">
+
+                <div class="summary-icon">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+
+                <div>
+
+                    <div class="summary-number">
+                        4
+                    </div>
+
+                    <div class="summary-label">
+                        Standard Roles
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    @* =========================================================
+       SEARCH + ROLE DEFAULTS
+       ========================================================= *@
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-lg-7">
+
+            <div class="toolbar">
+
+                <div class="toolbar-title">
+
+                    <i class="bi bi-search text-success"></i>
+
+                    Search Functions
+
+                </div>
+
+
+                <div class="search-wrapper">
+
+                    <i class="bi bi-search search-icon"></i>
+
+                    <input type="text"
+                           id="PermissionSearch"
+                           class="search-input"
+                           value="@Model.Search"
+                           placeholder="Search module, function name or permission key..."
+                           autocomplete="off" />
+
+
+                    <button type="button"
+                            id="ClearPermissionSearch"
+                            class="clear-search"
+                            aria-label="Clear search">
+
+                        <i class="bi bi-x-lg"></i>
+
+                    </button>
+
+                </div>
+
+
+                <div id="PermissionSearchResult"
+                     class="search-result-text">
+
+                    @functionCount functions available
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-12 col-lg-5">
+
+            <div class="role-defaults-panel">
+
+                <div class="role-default-title">
+
+                    <i class="bi bi-person-badge me-1 text-success"></i>
+
+                    Preview Role Defaults
+
+                </div>
+
+
+                <div class="role-buttons">
+
+                    <button type="button"
+                            class="role-button"
+                            data-role="SuperAdmin">
+
+                        <i class="bi bi-shield-fill-check"></i>
+                        SuperAdmin
+
+                    </button>
+
+
+                    <button type="button"
+                            class="role-button"
+                            data-role="Admin">
+
+                        <i class="bi bi-person-gear"></i>
+                        Admin
+
+                    </button>
+
+
+                    <button type="button"
+                            class="role-button"
+                            data-role="Manager">
+
+                        <i class="bi bi-person-check"></i>
+                        Manager
+
+                    </button>
+
+
+                    <button type="button"
+                            class="role-button"
+                            data-role="Employee">
+
+                        <i class="bi bi-person"></i>
+                        Employee
+
+                    </button>
+
+                </div>
+
+
+                <div id="RolePreviewText"
+                     class="role-preview-text">
+
+                    Select a role to preview its default functions.
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    @* =========================================================
+       MODULES
+       ========================================================= *@
+
+    @if (modules.Any())
+    {
+        <div id="PermissionModules"
+             class="row g-3 g-lg-4">
+
+            @foreach (var module in modules)
+            {
+                string moduleIcon = module.Name switch
+                {
+                    "Employees" => "bi-people",
+                    "Attendance" => "bi-clock-history",
+                    "Leave" => "bi-calendar2-check",
+                    "Missions" => "bi-briefcase",
+                    "Permissions" => "bi-clock",
+                    "Payroll" => "bi-wallet2",
+                    "Reports" => "bi-bar-chart",
+                    "Administration" => "bi-shield-lock",
+                    _ => "bi-grid"
+                };
+
+                var functions =
+                    module.Functions
+                    ?? new List<HRSystem.Web.Areas.Admin.Controllers.SystemFunctionViewModel>();
+
+                <div class="col-12 col-md-6 col-xl-4 permission-module"
+                     data-module="@module.Name">
+
+                    <div class="module-card">
+
+                        <div class="module-header">
+
+                            <div class="module-name">
+
+                                <div class="module-icon">
+                                    <i class="bi @moduleIcon"></i>
+                                </div>
+
+                                <span>
+                                    @module.Name
+                                </span>
+
+                            </div>
+
+
+                            <span class="module-count">
+                                @(functions.Count) @(functions.Count == 1 ? "function" : "functions")
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="function-list">
+
+                            @foreach (var function in functions)
+                            {
+                                <div class="function-item"
+                                     data-module="@function.Module"
+                                     data-name="@function.Name"
+                                     data-key="@function.Key">
+
+                                    <div class="function-icon">
+
+                                        <i class="bi @function.Icon"></i>
+
+                                    </div>
+
+
+                                    <div class="function-content">
+
+                                        <div class="function-name">
+                                            @function.Name
+                                        </div>
+
+                                        <div class="function-description">
+                                            @function.Description
+                                        </div>
+
+                                        <span class="function-key">
+                                            @function.Key
+                                        </span>
+
+                                    </div>
+
+
+                                    <div class="preview-indicator"
+                                         title="Included in selected role">
+
+                                        <i class="bi bi-check"></i>
+
+                                    </div>
+
+                                </div>
+                            }
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+
+        <div id="NoPermissionResults"
+             class="empty-state mt-4"
+             style="display:none;">
+
+            <div class="empty-icon">
+                <i class="bi bi-search"></i>
+            </div>
+
+            <div class="empty-title">
+                No functions found
+            </div>
+
+            <div class="empty-text">
+                Try another module name, function name or permission key.
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+
+            <div class="empty-icon">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+
+            <div class="empty-title">
+                No permission functions configured
+            </div>
+
+            <div class="empty-text">
+                Add system functions to UserPermissionsController.
+            </div>
+
+        </div>
+    }
+
+</div>
+
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // =====================================================
+            // SEARCH
+            // =====================================================
+
+            const searchBox =
+                document.getElementById("PermissionSearch");
+
+            const clearSearch =
+                document.getElementById("ClearPermissionSearch");
+
+            const searchResult =
+                document.getElementById("PermissionSearchResult");
+
+            const noResults =
+                document.getElementById("NoPermissionResults");
+
+            const modules =
+                Array.from(
+                    document.querySelectorAll(".permission-module")
+                );
+
+            const functionItems =
+                Array.from(
+                    document.querySelectorAll(".function-item")
+                );
+
+
+            function normalize(value) {
+                return (value || "")
+                    .toString()
+                    .trim()
+                    .toLocaleLowerCase();
+            }
+
+
+            function filterPermissions() {
+
+                if (!searchBox) {
+                    return;
+                }
+
+                const query =
+                    normalize(searchBox.value);
+
+                let visibleFunctionCount = 0;
+
+
+                modules.forEach(function (moduleElement) {
+
+                    const items =
+                        Array.from(
+                            moduleElement.querySelectorAll(".function-item")
+                        );
+
+                    let visibleInModule = 0;
+
+
+                    items.forEach(function (item) {
+
+                        const searchableText = normalize(
+                            (item.dataset.module || "") + " " +
+                            (item.dataset.name || "") + " " +
+                            (item.dataset.key || "")
+                        );
+
+                        const visible =
+                            !query ||
+                            searchableText.includes(query);
+
+                        item.style.display =
+                            visible
+                                ? "flex"
+                                : "none";
+
+                        if (visible) {
+                            visibleInModule++;
+                            visibleFunctionCount++;
+                        }
+
+                    });
+
+
+                    moduleElement.style.display =
+                        visibleInModule > 0
+                            ? "block"
+                            : "none";
+
+                });
+
+
+                if (searchResult) {
+                    searchResult.textContent =
+                        visibleFunctionCount +
+                        (visibleFunctionCount === 1
+                            ? " function found"
+                            : " functions found");
+                }
+
+
+                if (clearSearch) {
+                    clearSearch.style.display =
+                        query
+                            ? "flex"
+                            : "none";
+                }
+
+
+                if (noResults) {
+                    noResults.style.display =
+                        visibleFunctionCount === 0
+                            ? "block"
+                            : "none";
+                }
+
+            }
+
+
+            searchBox?.addEventListener(
+                "input",
+                filterPermissions
+            );
+
+
+            clearSearch?.addEventListener(
+                "click",
+                function () {
+
+                    searchBox.value = "";
+
+                    filterPermissions();
+
+                    searchBox.focus();
+
+                }
+            );
+
+
+            // Apply a search value supplied by the controller.
+            filterPermissions();
+
+
+            // =====================================================
+            // ROLE DEFAULT PREVIEW
+            // =====================================================
+
+            const roleButtons =
+                Array.from(
+                    document.querySelectorAll(".role-button")
+                );
+
+            const rolePreviewText =
+                document.getElementById("RolePreviewText");
+
+
+            function clearRolePreview() {
+
+                functionItems.forEach(function (item) {
+                    item.classList.remove("preview-allowed");
+                });
+
+                roleButtons.forEach(function (button) {
+                    button.classList.remove("active");
+                });
+
+            }
+
+
+            roleButtons.forEach(function (button) {
+
+                button.addEventListener("click", async function () {
+
+                    const role =
+                        button.dataset.role;
+
+                    if (!role) {
+                        return;
+                    }
+
+
+                    clearRolePreview();
+
+                    button.classList.add("active");
+
+
+                    if (rolePreviewText) {
+                        rolePreviewText.textContent =
+                            "Loading " + role + " defaults...";
+                    }
+
+
+                    try {
+
+                        const response =
+                            await fetch(
+                                "@Url.Action("RoleDefaults", "UserPermissions", new { area = "Admin" })" +
+                                "?role=" +
+                                encodeURIComponent(role)
+                            );
+
+
+                        if (!response.ok) {
+                            throw new Error(
+                                "Could not load role defaults."
+                            );
+                        }
+
+
+                        const data =
+                            await response.json();
+
+
+                        const allowedKeys =
+                            new Set(
+                                (data.permissions || [])
+                                    .map(function (key) {
+                                        return normalize(key);
+                                    })
+                            );
+
+
+                        let allowedCount = 0;
+
+
+                        functionItems.forEach(function (item) {
+
+                            const key =
+                                normalize(item.dataset.key);
+
+                            if (allowedKeys.has(key)) {
+
+                                item.classList.add(
+                                    "preview-allowed"
+                                );
+
+                                allowedCount++;
+
+                            }
+
+                        });
+
+
+                        if (rolePreviewText) {
+
+                            rolePreviewText.textContent =
+                                role +
+                                " includes " +
+                                allowedCount +
+                                (allowedCount === 1
+                                    ? " default function."
+                                    : " default functions.");
+
+                        }
+
+                    }
+                    catch (error) {
+
+                        console.error(error);
+
+                        if (rolePreviewText) {
+                            rolePreviewText.textContent =
+                                "The role defaults could not be loaded.";
+                        }
+
+                    }
+
+                });
+
+            });
+
+        });
+    </script>
+}

@@ -1,0 +1,438 @@
+﻿@model HRSystem.Web.ViewModels.Account.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Register Account";
+}
+
+<div class="container-fluid py-4">
+
+    <div class="row justify-content-center">
+        <div class="col-xl-8 col-lg-9 col-md-11">
+
+            <div class="card border-0 shadow-sm">
+
+                <!-- Header -->
+                <div class="card-header bg-success text-white py-3">
+                    <div class="d-flex align-items-center">
+
+                        <div class="me-3">
+                            <i class="bi bi-person-plus-fill fs-2"></i>
+                        </div>
+
+                        <div>
+                            <h4 class="mb-1">
+                                Register Employee Account
+                            </h4>
+
+                            <small class="text-white-50">
+                                Select an employee and create a login account.
+                                Manager authority is assigned automatically.
+                            </small>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <!-- Success Message -->
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show"
+                             role="alert">
+
+                            <i class="bi bi-check-circle-fill me-2"></i>
+
+                            @TempData["SuccessMessage"]
+
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="alert"
+                                    aria-label="Close">
+                            </button>
+
+                        </div>
+                    }
+
+
+                    <form asp-area="" asp-controller="Account"
+                          asp-action="Register"
+                          method="post"
+                          id="registerForm"
+                          autocomplete="off">
+
+                        @Html.AntiForgeryToken()
+
+
+                        <!-- Validation -->
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger">
+                        </div>
+
+
+                        <!-- ========================================= -->
+                        <!-- EMPLOYEE -->
+                        <!-- ========================================= -->
+
+                        <div class="mb-4">
+
+                            <h6 class="text-success fw-bold mb-3">
+                                <i class="bi bi-person-search me-2"></i>
+                                Employee
+                            </h6>
+
+
+                            <div class="row">
+
+                                <div class="col-12">
+
+                                    <label asp-for="EmployeeCode"
+                                           class="form-label fw-semibold">
+                                        Employee
+                                    </label>
+
+
+                                    <select asp-for="EmployeeCode"
+                                            asp-items="Model.Employees"
+                                            id="EmployeeCode"
+                                            class="form-select">
+
+                                        <option value="">
+                                            -- Search employee name or code --
+                                        </option>
+
+                                    </select>
+
+
+                                    <span asp-validation-for="EmployeeCode"
+                                          class="text-danger small">
+                                    </span>
+
+
+                                    <div class="form-text">
+                                        Type employee name or employee code
+                                        to search.
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- Selected Employee / Automatic Role -->
+
+                            <div id="employeeDetails"
+                                 class="alert alert-light border mt-3 d-none">
+
+                                <div class="d-flex align-items-center">
+
+                                    <div class="me-3 text-success">
+                                        <i class="bi bi-person-check-fill fs-3"></i>
+                                    </div>
+
+
+                                    <div>
+
+                                        <small class="text-muted d-block">
+                                            Selected employee
+                                        </small>
+
+                                        <strong id="selectedEmployeeName">
+                                        </strong>
+
+
+                                        <div class="mt-1">
+
+                                            <span class="text-muted">
+                                                Authority:
+                                            </span>
+
+                                            <span id="assignedRole"
+                                                  class="badge bg-secondary ms-1">
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- Employee role error -->
+
+                            <div id="employeeRoleError"
+                                 class="alert alert-danger mt-3 d-none">
+                            </div>
+
+                        </div>
+
+
+                        <hr class="my-4" />
+
+
+                        <!-- ========================================= -->
+                        <!-- LOGIN INFORMATION -->
+                        <!-- ========================================= -->
+
+                        <div class="mb-4">
+
+                            <h6 class="text-success fw-bold mb-3">
+
+                                <i class="bi bi-person-lock me-2"></i>
+
+                                Login Information
+
+                            </h6>
+
+
+                            <div class="row g-3">
+
+
+                                <!-- Username -->
+
+                                <div class="col-md-6">
+
+                                    <label asp-for="UserName"
+                                           class="form-label fw-semibold">
+                                    </label>
+
+
+                                    <div class="input-group">
+
+                                        <span class="input-group-text">
+                                            <i class="bi bi-person"></i>
+                                        </span>
+
+
+                                        <input asp-for="UserName"
+                                               class="form-control"
+                                               placeholder="Enter username"
+                                               autocomplete="off" />
+
+                                    </div>
+
+
+                                    <span asp-validation-for="UserName"
+                                          class="text-danger small">
+                                    </span>
+
+
+                                    <small id="userNameStatus"
+                                           class="d-block mt-1">
+                                    </small>
+
+                                </div>
+
+
+                                <!-- Email -->
+
+                                <div class="col-md-6">
+
+                                    <label asp-for="Email"
+                                           class="form-label fw-semibold">
+                                    </label>
+
+
+                                    <div class="input-group">
+
+                                        <span class="input-group-text">
+                                            <i class="bi bi-envelope"></i>
+                                        </span>
+
+
+                                        <input asp-for="Email"
+                                               class="form-control"
+                                               placeholder="employee@email.com"
+                                               autocomplete="off" />
+
+                                    </div>
+
+
+                                    <span asp-validation-for="Email"
+                                          class="text-danger small">
+                                    </span>
+
+
+                                    <small id="emailStatus"
+                                           class="d-block mt-1">
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <hr class="my-4" />
+
+
+                        <!-- ========================================= -->
+                        <!-- PASSWORD -->
+                        <!-- ========================================= -->
+
+                        <div class="mb-4">
+
+                            <h6 class="text-success fw-bold mb-3">
+
+                                <i class="bi bi-shield-lock me-2"></i>
+
+                                Password
+
+                            </h6>
+
+
+                            <div class="row g-3">
+
+
+                                <!-- Password -->
+
+                                <div class="col-md-6">
+
+                                    <label asp-for="Password"
+                                           class="form-label fw-semibold">
+                                    </label>
+
+
+                                    <div class="input-group">
+
+                                        <span class="input-group-text">
+                                            <i class="bi bi-lock"></i>
+                                        </span>
+
+
+                                        <input asp-for="Password"
+                                               class="form-control"
+                                               id="Password"
+                                               placeholder="Enter password"
+                                               autocomplete="new-password" />
+
+
+                                        <button type="button"
+                                                class="btn btn-outline-secondary password-toggle"
+                                                data-target="Password">
+
+                                            <i class="bi bi-eye"></i>
+
+                                        </button>
+
+                                    </div>
+
+
+                                    <span asp-validation-for="Password"
+                                          class="text-danger small">
+                                    </span>
+
+                                </div>
+
+
+                                <!-- Confirm Password -->
+
+                                <div class="col-md-6">
+
+                                    <label asp-for="ConfirmPassword"
+                                           class="form-label fw-semibold">
+                                    </label>
+
+
+                                    <div class="input-group">
+
+                                        <span class="input-group-text">
+                                            <i class="bi bi-lock-fill"></i>
+                                        </span>
+
+
+                                        <input asp-for="ConfirmPassword"
+                                               class="form-control"
+                                               id="ConfirmPassword"
+                                               placeholder="Confirm password"
+                                               autocomplete="new-password" />
+
+
+                                        <button type="button"
+                                                class="btn btn-outline-secondary password-toggle"
+                                                data-target="ConfirmPassword">
+
+                                            <i class="bi bi-eye"></i>
+
+                                        </button>
+
+                                    </div>
+
+
+                                    <span asp-validation-for="ConfirmPassword"
+                                          class="text-danger small">
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ========================================= -->
+                        <!-- BUTTONS -->
+                        <!-- ========================================= -->
+
+                        <div class="d-flex justify-content-end gap-2 pt-3">
+
+                            <a asp-area="" asp-controller="Home"
+                               asp-action="Index"
+                               class="btn btn-outline-secondary">
+
+                                <i class="bi bi-x-circle me-1"></i>
+
+                                Cancel
+
+                            </a>
+
+
+                            <button type="submit"
+                                    id="registerButton"
+                                    class="btn btn-success px-4">
+
+                                <span id="registerButtonNormal">
+
+                                    <i class="bi bi-person-plus-fill me-1"></i>
+
+                                    Register Account
+
+                                </span>
+
+
+                                <span id="registerButtonLoading"
+                                      class="d-none">
+
+                                    <span class="spinner-border spinner-border-sm me-1">
+                                    </span>
+
+                                    Registering...
+
+                                </span>
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="~/js/account/register.js"
+            asp-append-version="true">
+    </script>
+}

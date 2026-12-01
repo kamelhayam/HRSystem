@@ -1,0 +1,192 @@
+﻿@model HRSystem.Web.ViewModels.Permissions.PermissionFormViewModel
+
+@{
+    ViewData["Title"] = "Edit Permission";
+}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold text-success mb-1">
+                Edit Permission
+            </h2>
+
+            <p class="text-muted mb-0">
+                Update your pending permission request.
+            </p>
+        </div>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back
+        </a>
+
+    </div>
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-success text-white py-3">
+
+            <h5 class="mb-0">
+                <i class="bi bi-pencil-square"></i>
+                Permission Information
+            </h5>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <form asp-action="Edit"
+                  asp-route-id="@Model.ReqId"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <partial name="_PermissionForm"
+                         model="Model" />
+
+                <hr class="my-4" />
+
+                <div class="d-flex justify-content-end gap-2">
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-success px-4">
+
+                        <i class="bi bi-check-circle"></i>
+                        Save Changes
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        (function () {
+
+            const searchBox =
+                document.getElementById("employeeSearch");
+
+            const employeeSelect =
+                document.getElementById("employeeSelect");
+
+            if (!searchBox || !employeeSelect) {
+                console.log("Employee search controls not found.");
+                return;
+            }
+
+            // Keep a copy of the original employee list
+            const employees =
+                Array.from(employeeSelect.options)
+                    .map(function (option) {
+                        return {
+                            value: option.value,
+                            text: option.textContent.trim()
+                        };
+                    });
+
+
+            function filterEmployees() {
+
+                const searchText =
+                    searchBox.value
+                        .toLowerCase()
+                        .trim();
+
+                const selectedValue =
+                    employeeSelect.value;
+
+                // Clear current list
+                employeeSelect.innerHTML = "";
+
+
+                // Filter employee list
+                const results =
+                    employees.filter(function (employee) {
+
+                        if (searchText === "") {
+                            return true;
+                        }
+
+                        return employee.text
+                            .toLowerCase()
+                            .includes(searchText);
+                    });
+
+
+                // Add filtered employees back
+                results.forEach(function (employee) {
+
+                    const option =
+                        document.createElement("option");
+
+                    option.value = employee.value;
+                    option.textContent = employee.text;
+
+                    if (employee.value === selectedValue) {
+                        option.selected = true;
+                    }
+
+                    employeeSelect.appendChild(option);
+                });
+
+
+                // Automatically select if exactly one employee remains
+                const realResults =
+                    results.filter(function (employee) {
+                        return employee.value !== "";
+                    });
+
+                if (realResults.length === 1) {
+                    employeeSelect.value =
+                        realResults[0].value;
+                }
+            }
+
+
+            // Search while typing
+            searchBox.addEventListener(
+                "input",
+                filterEmployees);
+
+
+            // Update search box when employee selected
+            employeeSelect.addEventListener(
+                "change",
+                function () {
+
+                    const selected =
+                        employeeSelect.options[
+                            employeeSelect.selectedIndex
+                        ];
+
+                    if (selected &&
+                        selected.value !== "") {
+
+                        searchBox.value =
+                            selected.textContent.trim();
+                    }
+                });
+
+        })();
+    </script>
+}

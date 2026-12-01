@@ -1,0 +1,671 @@
+﻿@model HRSystem.Web.ViewModels.MissionRowViewModel
+
+@{
+    ViewData["Title"] = "Mission Details";
+}
+
+<div class="container-fluid">
+
+    @* =====================================================
+       HEADER
+       ===================================================== *@
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+
+            <h2 class="mb-1">
+
+                <i class="bi bi-briefcase text-success me-2"></i>
+
+                Mission Details
+
+            </h2>
+
+            <p class="text-muted mb-0">
+                Mission #@Model.MissionId
+            </p>
+
+        </div>
+
+
+        <a asp-area="" asp-controller="Missions"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-1"></i>
+
+            Back to Missions
+
+        </a>
+
+    </div>
+
+
+    @* =====================================================
+       STATUS CARD
+       ===================================================== *@
+
+    <div class="card shadow-sm mb-4 @Model.RowClass">
+
+        <div class="card-body">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+                <div>
+
+                    <div class="text-muted small mb-1">
+                        Mission #
+                    </div>
+
+                    <h4 class="mb-0">
+                        @Model.MissionId
+                    </h4>
+
+                </div>
+
+
+                <div class="text-end">
+
+                    <div class="text-muted small mb-1">
+                        Mission Status
+                    </div>
+
+                    <span class="badge @Model.StatusBadgeClass fs-6">
+
+                        @if (Model.IsApproved)
+                        {
+                            <i class="bi bi-check-circle me-1"></i>
+                        }
+                        else if (Model.IsRejected)
+                        {
+                            <i class="bi bi-x-circle me-1"></i>
+                        }
+                        else
+                        {
+                            <i class="bi bi-hourglass-split me-1"></i>
+                        }
+
+                        @Model.StatusText
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="row g-4">
+
+        @* =====================================================
+           EMPLOYEE INFORMATION
+           ===================================================== *@
+
+        <div class="col-lg-6">
+
+            <div class="card shadow-sm h-100">
+
+                <div class="card-header bg-white">
+
+                    <strong>
+
+                        <i class="bi bi-person text-success me-2"></i>
+
+                        Employee Information
+
+                    </strong>
+
+                </div>
+
+
+                <div class="card-body">
+
+                    <div class="row mb-3">
+
+                        <div class="col-sm-4 text-muted">
+                            Employee Code
+                        </div>
+
+                        <div class="col-sm-8">
+
+                            <strong>
+                                @Model.EmployeeCode
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <hr />
+
+
+                    <div class="row mb-3">
+
+                        <div class="col-sm-4 text-muted">
+                            Employee Name
+                        </div>
+
+                        <div class="col-sm-8">
+
+                            <strong>
+                                @Model.EmployeeName
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <hr />
+
+
+                    <div class="row">
+
+                        <div class="col-sm-4 text-muted">
+                            Department
+                        </div>
+
+                        <div class="col-sm-8">
+
+                            @if (!string.IsNullOrWhiteSpace(
+                                 Model.DepartmentName))
+                            {
+                                <strong>
+                                    @Model.DepartmentName
+                                </strong>
+                            }
+                            else
+                            {
+                                <span class="text-muted">
+                                    -
+                                </span>
+                            }
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        @* =====================================================
+           MISSION PERIOD
+           ===================================================== *@
+
+        <div class="col-lg-6">
+
+            <div class="card shadow-sm h-100">
+
+                <div class="card-header bg-white">
+
+                    <strong>
+
+                        <i class="bi bi-calendar-range text-success me-2"></i>
+
+                        Mission Period
+
+                    </strong>
+
+                </div>
+
+
+                <div class="card-body">
+
+                    @* START *@
+
+                    <div class="row mb-3">
+
+                        <div class="col-sm-4 text-muted">
+                            Start Date
+                        </div>
+
+                        <div class="col-sm-8">
+
+                            <i class="bi bi-calendar-event text-success me-1"></i>
+
+                            <strong>
+
+                                @(Model.StartDate?.ToString("dd/MM/yyyy") ?? "-")
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="row mb-3">
+
+                        <div class="col-sm-4 text-muted">
+                            Start Time
+                        </div>
+
+                        <div class="col-sm-8">
+
+                            <i class="bi bi-clock text-success me-1"></i>
+
+                            @(Model.StartTime?.ToString(@"hh\:mm") ?? "-")
+
+                        </div>
+
+                    </div>
+
+
+                    <hr />
+
+
+                    @* END *@
+
+                    <div class="row mb-3">
+
+                        <div class="col-sm-4 text-muted">
+                            End Date
+                        </div>
+
+                        <div class="col-sm-8">
+
+                            <i class="bi bi-calendar-check text-success me-1"></i>
+
+                            <strong>
+
+                                @(Model.EndDate?.ToString("dd/MM/yyyy") ?? "-")
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="row">
+
+                        <div class="col-sm-4 text-muted">
+                            End Time
+                        </div>
+
+                        <div class="col-sm-8">
+
+                            <i class="bi bi-clock-history text-success me-1"></i>
+
+                            @(Model.EndTime?.ToString(@"hh\:mm") ?? "-")
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        @* =====================================================
+           MISSION DESCRIPTION
+           ===================================================== *@
+
+        <div class="col-12">
+
+            <div class="card shadow-sm">
+
+                <div class="card-header bg-white">
+
+                    <strong>
+
+                        <i class="bi bi-card-text text-success me-2"></i>
+
+                        Mission Description
+
+                    </strong>
+
+                </div>
+
+
+                <div class="card-body">
+
+                    @if (!string.IsNullOrWhiteSpace(
+                         Model.Description))
+                    {
+                        <p class="mb-0"
+                           style="white-space: pre-line;">
+
+                            @Model.Description
+
+                        </p>
+                    }
+                    else
+                    {
+                        <span class="text-muted">
+                            No description available.
+                        </span>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        @* =====================================================
+           NOTES
+           ===================================================== *@
+
+        <div class="col-12">
+
+            <div class="card shadow-sm">
+
+                <div class="card-header bg-white">
+
+                    <strong>
+
+                        <i class="bi bi-chat-left-text text-success me-2"></i>
+
+                        Notes
+
+                    </strong>
+
+                </div>
+
+
+                <div class="card-body">
+
+                    @if (!string.IsNullOrWhiteSpace(
+                         Model.Notes))
+                    {
+                        <p class="mb-0"
+                           style="white-space: pre-line;">
+
+                            @Model.Notes
+
+                        </p>
+                    }
+                    else
+                    {
+                        <span class="text-muted">
+                            No additional notes.
+                        </span>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        @* =====================================================
+           APPROVAL INFORMATION
+           ===================================================== *@
+
+        <div class="col-12">
+
+            <div class="card shadow-sm">
+
+                <div class="card-header bg-white">
+
+                    <strong>
+
+                        <i class="bi bi-person-check text-success me-2"></i>
+
+                        Approval Information
+
+                    </strong>
+
+                </div>
+
+
+                <div class="card-body">
+
+                    <div class="row g-4">
+
+
+                        @* MANAGER APPROVAL *@
+
+                        <div class="col-md-4">
+
+                            <div class="text-muted small mb-2">
+                                Manager Approval
+                            </div>
+
+
+                            @if (Model.ManagerConfirmed == true)
+                            {
+                                <span class="badge bg-success">
+
+                                    <i class="bi bi-check-circle me-1"></i>
+
+                                    Approved
+
+                                </span>
+                            }
+                            else if (Model.ManagerConfirmed == false)
+                            {
+                                <span class="badge bg-danger">
+
+                                    <i class="bi bi-x-circle me-1"></i>
+
+                                    Rejected
+
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">
+
+                                    <i class="bi bi-hourglass-split me-1"></i>
+
+                                    Pending
+
+                                </span>
+                            }
+
+                        </div>
+
+
+                        @* ADDITIONAL / ALTERNATIVE APPROVAL *@
+
+                        <div class="col-md-4">
+
+                            <div class="text-muted small mb-2">
+                                Additional Confirmation
+                            </div>
+
+
+                            @if (Model.AlternativeConfirmed == true)
+                            {
+                                <span class="badge bg-success">
+
+                                    <i class="bi bi-check-circle me-1"></i>
+
+                                    Confirmed
+
+                                </span>
+                            }
+                            else if (Model.AlternativeConfirmed == false)
+                            {
+                                <span class="badge bg-danger">
+
+                                    <i class="bi bi-x-circle me-1"></i>
+
+                                    Rejected
+
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">
+
+                                    <i class="bi bi-hourglass-split me-1"></i>
+
+                                    Pending
+
+                                </span>
+                            }
+
+                        </div>
+
+
+                        @* FINAL STATUS *@
+
+                        <div class="col-md-4">
+
+                            <div class="text-muted small mb-2">
+                                Final Status
+                            </div>
+
+
+                            <span class="badge @Model.StatusBadgeClass">
+
+                                @if (Model.IsApproved)
+                                {
+                                    <i class="bi bi-check-circle me-1"></i>
+                                }
+                                else if (Model.IsRejected)
+                                {
+                                    <i class="bi bi-x-circle me-1"></i>
+                                }
+                                else
+                                {
+                                    <i class="bi bi-hourglass-split me-1"></i>
+                                }
+
+                                @Model.StatusText
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        @* =====================================================
+           SYSTEM INFORMATION
+           ===================================================== *@
+
+        <div class="col-12">
+
+            <div class="card shadow-sm">
+
+                <div class="card-header bg-white">
+
+                    <strong>
+
+                        <i class="bi bi-info-circle text-success me-2"></i>
+
+                        System Information
+
+                    </strong>
+
+                </div>
+
+
+                <div class="card-body">
+
+                    <div class="row">
+
+                        <div class="col-md-4">
+
+                            <div class="text-muted small">
+                                Mission ID
+                            </div>
+
+                            <strong>
+                                @Model.MissionId
+                            </strong>
+
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <div class="text-muted small">
+                                Added By
+                            </div>
+
+                            <strong>
+
+                                @(Model.AddedBy?.ToString() ?? "-")
+
+                            </strong>
+
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <div class="text-muted small">
+                                Database Status
+                            </div>
+
+                            <strong>
+
+                                @(string.IsNullOrWhiteSpace(Model.Status)
+                                    ? "Pending"
+                                    : Model.Status)
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    @* =====================================================
+       BOTTOM BUTTONS
+       ===================================================== *@
+
+    <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+
+        <a asp-area="" asp-controller="Missions"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-1"></i>
+
+            Back
+
+        </a>
+
+
+        @if (!Model.IsApproved &&
+             !Model.IsRejected)
+        {
+            <a asp-area="" asp-controller="Missions"
+               asp-action="Edit"
+               asp-route-id="@Model.MissionId"
+               class="btn btn-success">
+
+                <i class="bi bi-pencil-square me-1"></i>
+
+                Edit Mission
+
+            </a>
+        }
+
+    </div>
+
+</div>

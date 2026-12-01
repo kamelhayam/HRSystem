@@ -1,0 +1,437 @@
+﻿@model HRSystem.Web.ViewModels.EmployeeFormViewModel
+
+@{
+    var editing = Model.Employee.Id > 0;
+
+    ViewData["Title"] = editing
+        ? "Edit Employee"
+        : "Add Employee";
+
+    var actionName = editing
+        ? "Edit"
+        : "Create";
+}
+
+<div class="container-fluid">
+
+    <!-- ===================================================== -->
+    <!-- PAGE HEADER                                           -->
+    <!-- ===================================================== -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="mb-1">
+                @ViewData["Title"]
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                @if (editing)
+                {
+                    <span>
+                        Update employee information
+                    </span>
+                }
+                else
+                {
+                    <span>
+                        Create a new employee record
+                    </span>
+                }
+
+            </p>
+
+        </div>
+
+
+        <a asp-controller="Employees"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            Back to Employees
+
+        </a>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- FORM                                                  -->
+    <!-- ===================================================== -->
+
+    <form asp-controller="Employees"
+          asp-action="@actionName"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+
+        <input asp-for="Employee.Id"
+               type="hidden" />
+
+
+        <!-- ================================================= -->
+        <!-- VALIDATION                                        -->
+        <!-- ================================================= -->
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3">
+        </div>
+
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-header bg-white py-3">
+
+                <h5 class="mb-0">
+                    Employee Information
+                </h5>
+
+            </div>
+
+
+            <div class="card-body">
+
+                <div class="row g-3">
+
+
+                    <!-- ===================================== -->
+                    <!-- EMPLOYEE NUMBER                       -->
+                    <!-- ===================================== -->
+
+                    <div class="col-lg-4 col-md-6">
+
+                        <label asp-for="Employee.EmployeeNumber"
+                               class="form-label">
+
+                            Employee Number
+
+                        </label>
+
+
+                        <input asp-for="Employee.EmployeeNumber"
+                               class="form-control"
+                               placeholder="Example: EMP001" />
+
+
+                        <span asp-validation-for="Employee.EmployeeNumber"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- ===================================== -->
+                    <!-- ENGLISH NAME                          -->
+                    <!-- ===================================== -->
+
+                    <div class="col-lg-4 col-md-6">
+
+                        <label asp-for="Employee.FullNameEn"
+                               class="form-label">
+
+                            Full Name - English
+
+                        </label>
+
+
+                        <input asp-for="Employee.FullNameEn"
+                               class="form-control"
+                               placeholder="Employee full name" />
+
+
+                        <span asp-validation-for="Employee.FullNameEn"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- ===================================== -->
+                    <!-- ARABIC NAME                           -->
+                    <!-- ===================================== -->
+
+                    <div class="col-lg-4 col-md-6">
+
+                        <label asp-for="Employee.FullNameAr"
+                               class="form-label">
+
+                            Full Name - Arabic
+
+                        </label>
+
+
+                        <input asp-for="Employee.FullNameAr"
+                               class="form-control"
+                               dir="rtl"
+                               placeholder="اسم الموظف" />
+
+
+                        <span asp-validation-for="Employee.FullNameAr"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- ===================================== -->
+                    <!-- EMAIL                                 -->
+                    <!-- ===================================== -->
+
+                    <div class="col-lg-4 col-md-6">
+
+                        <label asp-for="Employee.WorkEmail"
+                               class="form-label">
+
+                            Work Email
+
+                        </label>
+
+
+                        <input asp-for="Employee.WorkEmail"
+                               type="email"
+                               class="form-control"
+                               placeholder="employee@company.com" />
+
+
+                        <span asp-validation-for="Employee.WorkEmail"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- ===================================== -->
+                    <!-- MOBILE                                -->
+                    <!-- ===================================== -->
+
+                    <div class="col-lg-4 col-md-6">
+
+                        <label asp-for="Employee.Mobile"
+                               class="form-label">
+
+                            Mobile
+
+                        </label>
+
+
+                        <input asp-for="Employee.Mobile"
+                               class="form-control"
+                               placeholder="01xxxxxxxxx" />
+
+
+                        <span asp-validation-for="Employee.Mobile"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- ===================================== -->
+                    <!-- HIRING DATE                           -->
+                    <!-- ===================================== -->
+
+                    <div class="col-lg-4 col-md-6">
+
+                        <label asp-for="Employee.HiringDate"
+                               class="form-label">
+
+                            Hiring Date
+
+                        </label>
+
+
+                        <input asp-for="Employee.HiringDate"
+                               type="date"
+                               class="form-control" />
+
+
+                        <span asp-validation-for="Employee.HiringDate"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- ===================================== -->
+                    <!-- DEPARTMENT                            -->
+                    <!-- ===================================== -->
+
+                    <div class="col-lg-4 col-md-6">
+
+                        <label asp-for="Employee.DepartmentId"
+                               class="form-label">
+
+                            Department
+
+                        </label>
+
+
+                        <select asp-for="Employee.DepartmentId"
+                                asp-items="Model.Departments"
+                                class="form-select">
+
+                            <option value="">
+                                -- Select Department --
+                            </option>
+
+                        </select>
+
+
+                        <span asp-validation-for="Employee.DepartmentId"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- ===================================== -->
+                    <!-- JOB TITLE                             -->
+                    <!-- ===================================== -->
+
+                    <div class="col-lg-4 col-md-6">
+
+                        <label asp-for="Employee.JobTitleId"
+                               class="form-label">
+
+                            Job Title
+
+                        </label>
+
+
+                        <select asp-for="Employee.JobTitleId"
+                                asp-items="Model.JobTitles"
+                                class="form-select">
+
+                            <option value="">
+                                -- Select Job Title --
+                            </option>
+
+                        </select>
+
+
+                        <span asp-validation-for="Employee.JobTitleId"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- ===================================== -->
+                    <!-- MANAGER                               -->
+                    <!-- ===================================== -->
+
+                    <div class="col-lg-4 col-md-6">
+
+                        <label asp-for="Employee.ManagerId"
+                               class="form-label">
+
+                            Direct Manager
+
+                        </label>
+
+
+                        <select asp-for="Employee.ManagerId"
+                                asp-items="Model.Managers"
+                                class="form-select">
+
+                            <option value="">
+                                -- No Manager --
+                            </option>
+
+                        </select>
+
+
+                        <span asp-validation-for="Employee.ManagerId"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- ===================================== -->
+                    <!-- STATUS                                -->
+                    <!-- ===================================== -->
+
+                    <div class="col-lg-4 col-md-6">
+
+                        <label asp-for="Employee.Status"
+                               class="form-label">
+
+                            Employment Status
+
+                        </label>
+
+
+                        <select asp-for="Employee.Status"
+                                asp-items="Html.GetEnumSelectList<HRSystem.Domain.Enums.EmploymentStatus>()"
+                                class="form-select">
+                        </select>
+
+
+                        <span asp-validation-for="Employee.Status"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- BUTTONS                                           -->
+            <!-- ================================================= -->
+
+            <div class="card-footer bg-white py-3">
+
+                <div class="d-flex justify-content-end gap-2">
+
+
+                    <a asp-controller="Employees"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary">
+
+                        Cancel
+
+                    </a>
+
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        @if (editing)
+                        {
+                            <span>
+                                Update Employee
+                            </span>
+                        }
+                        else
+                        {
+                            <span>
+                                Save Employee
+                            </span>
+                        }
+
+                    </button>
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}

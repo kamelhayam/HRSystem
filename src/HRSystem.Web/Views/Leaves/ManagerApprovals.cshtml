@@ -1,0 +1,969 @@
+﻿@model HRSystem.Web.ViewModels.LeaveApprovalViewModel
+
+@{
+    ViewData["Title"] = "Manager Leave Approvals";
+}
+
+<div class="container-fluid">
+
+    @* =====================================================
+       HEADER
+       ===================================================== *@
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="mb-1">
+                Leave Approval Inbox
+            </h2>
+
+            <p class="text-muted mb-0">
+                Review leave requests assigned to you as manager or alternative employee
+            </p>
+
+        </div>
+
+        <a asp-area="" asp-controller="Leaves"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-calendar-check me-1"></i>
+
+            All Leave Requests
+
+        </a>
+
+    </div>
+
+
+    @* =====================================================
+       FILTER
+       ===================================================== *@
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-white">
+
+            <strong>
+
+                <i class="bi bi-funnel me-2"></i>
+
+                Approval Filters
+
+            </strong>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <form method="get"
+                  asp-area="" asp-controller="Leaves"
+                  asp-action="ManagerApprovals">
+
+                <div class="row g-3">
+
+                    @* FROM DATE *@
+
+                    <div class="col-lg-2 col-md-4">
+
+                        <label class="form-label">
+                            From Date
+                        </label>
+
+                        <input type="date"
+                               name="fromDate"
+                               value="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
+                               class="form-control" />
+
+                    </div>
+
+
+                    @* TO DATE *@
+
+                    <div class="col-lg-2 col-md-4">
+
+                        <label class="form-label">
+                            To Date
+                        </label>
+
+                        <input type="date"
+                               name="toDate"
+                               value="@(Model.ToDate?.ToString("yyyy-MM-dd"))"
+                               class="form-control" />
+
+                    </div>
+
+
+                    @* EMPLOYEE *@
+
+                    <div class="col-lg-3 col-md-4">
+
+                        <label class="form-label">
+                            Employee
+                        </label>
+
+                        <select name="employeeCode"
+                                class="form-select">
+
+                            <option value="">
+                                All Employees
+                            </option>
+
+                            @foreach (var item in Model.Employees)
+                            {
+                                if (item.Value ==
+                                Model.EmployeeCode?.ToString())
+                                {
+                                    <option value="@item.Value"
+                                            selected>
+                                        @item.Text
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@item.Value">
+                                        @item.Text
+                                    </option>
+                                }
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    @* MANAGER *@
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <label class="form-label">
+                            Manager
+                        </label>
+
+                        <div class="alert alert-light border mb-4">
+
+                            <i class="bi bi-person-check me-2 text-success"></i>
+
+                            <strong>
+                                Approval Inbox:
+                            </strong>
+
+                            @ViewBag.CurrentManagerCode
+                            -
+                            @ViewBag.CurrentManagerName
+
+                        </div>
+                    </div>
+
+
+                    @* LEAVE TYPE *@
+
+                    <div class="col-lg-2 col-md-6">
+
+                        <label class="form-label">
+                            Leave Type
+                        </label>
+
+                        <select name="leaveTypeId"
+                                class="form-select">
+
+                            <option value="">
+                                All Types
+                            </option>
+
+                            @foreach (var item in Model.LeaveTypes)
+                            {
+                                if (item.Value ==
+                                Model.LeaveTypeId?.ToString())
+                                {
+                                    <option value="@item.Value"
+                                            selected>
+                                        @item.Text
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@item.Value">
+                                        @item.Text
+                                    </option>
+                                }
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    @* APPROVAL STATUS *@
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <label class="form-label">
+                            Status
+                        </label>
+
+                        <select name="approvalStatus"
+                                class="form-select">
+
+                            <option value="Pending"
+                                    selected="@(Model.ApprovalStatus == "Pending")">
+                                Pending Manager
+                            </option>
+
+                            <option value="WaitingAlternative"
+                                    selected="@(Model.ApprovalStatus == "WaitingAlternative")">
+                                Waiting Alternative Employee
+                            </option>
+
+                            <option value="Approved"
+                                    selected="@(Model.ApprovalStatus == "Approved")">
+                                Approved
+                            </option>
+
+                            <option value="Rejected"
+                                    selected="@(Model.ApprovalStatus == "Rejected")">
+                                Rejected
+                            </option>
+
+                            <option value="All"
+                                    selected="@(Model.ApprovalStatus == "All")">
+                                All Requests
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    @* BUTTONS *@
+
+                    <div class="col-lg-9 col-md-6 d-flex align-items-end">
+
+                        <button type="submit"
+                                class="btn btn-primary me-2">
+
+                            <i class="bi bi-search me-1"></i>
+
+                            Apply Filter
+
+                        </button>
+
+
+                        <a asp-area ="" asp-controller="Leaves"
+                           asp-action="ManagerApprovals"
+                           class="btn btn-outline-secondary">
+
+                            Clear
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    @* =====================================================
+       TABLE
+       ===================================================== *@
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+
+            <strong>
+                Approval Requests
+            </strong>
+
+            <span class="badge bg-success">
+                @Model.TotalRecords Requests
+            </span>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th>
+                                Employee
+                            </th>
+
+                            <th>
+                                Department
+                            </th>
+
+                            <th>
+                                Leave Type
+                            </th>
+
+                            <th>
+                                Period
+                            </th>
+
+                            <th class="text-center">
+                                Days
+                            </th>
+
+                            <th>
+                                Alternative Employee
+                            </th>
+
+                            <th>
+                                Waiting For
+                            </th>
+
+                            <th class="text-center">
+                                Actions
+                            </th>
+                            <th>My Role</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        @if (Model.Records.Count > 0)
+                        {
+                            foreach (var item in Model.Records)
+                            {
+
+                                <tr class="@item.RowClass">
+
+                                    <td>
+
+                                        <strong>
+                                            @item.EmployeeCode
+                                        </strong>
+
+                                        <div class="small text-muted">
+                                            @item.EmployeeName
+                                        </div>
+
+                                    </td>
+
+
+                                    <td>
+                                        @item.DepartmentName
+                                    </td>
+
+
+                                    <td>
+
+                                        <span class="badge bg-success">
+                                            @item.LeaveTypeName
+                                        </span>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <div>
+                                            @(item.StartDate?.ToString("dd/MM/yyyy") ?? "-")
+                                        </div>
+
+                                        <small class="text-muted">
+
+                                            to
+
+                                            @(item.EndDate?.ToString("dd/MM/yyyy") ?? "-")
+
+                                        </small>
+
+                                    </td>
+
+
+                                    <td class="text-center">
+
+                                        <strong class="text-success">
+                                            @item.Duration
+                                        </strong>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        @if (item.AlternativeEmployeeCode.HasValue)
+                                        {
+                                            <div>
+                                                @item.AlternativeEmployeeName
+                                            </div>
+
+                                            @if (item.AlternativeEmployeeConfirmed == true)
+                                            {
+                                                <span class="badge bg-success">
+                                                    Confirmed
+                                                </span>
+                                            }
+                                            else if (item.AlternativeEmployeeConfirmed == false)
+                                            {
+                                                <span class="badge bg-danger">
+                                                    Rejected
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning text-dark">
+                                                    Pending
+                                                </span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                Not required
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <td>
+
+                                        @if (item.Status == true)
+                                        {
+                                            <span class="badge bg-success">
+                                                Approved
+                                            </span>
+                                        }
+                                        else if (item.Status == false)
+                                        {
+                                            <span class="badge bg-danger">
+                                                Rejected
+                                            </span>
+                                        }
+                                        else if (item.AlternativeEmployeeCode.HasValue &&
+                                        item.AlternativeEmployeeConfirmed != true)
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                Alternative Employee
+                                            </span>
+                                        }
+                                        else if (item.ManagerConfirmed == null)
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                Manager
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-info text-dark">
+                                                Processing
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <td class="text-center">
+
+                                        @* =====================================================
+       ALTERNATIVE EMPLOYEE ACTIONS
+       ===================================================== *@
+
+                                        @if (item.IsCurrentUserAlternative)
+                                        {
+                                            if (!item.CanChangeDecision)
+                                            {
+                                                @* Start date reached. Show status only. *@
+
+                                                if (item.AlternativeEmployeeConfirmed == true)
+                                                {
+                                                    <span class="badge bg-success">
+                                                        <i class="bi bi-check-circle me-1"></i>
+                                                        Approved
+                                                    </span>
+                                                }
+                                                else if (item.AlternativeEmployeeConfirmed == false)
+                                                {
+                                                    <span class="badge bg-danger">
+                                                        <i class="bi bi-x-circle me-1"></i>
+                                                        Rejected
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">
+                                                        Closed
+                                                    </span>
+                                                }
+                                            }
+                                            else if (item.AlternativeEmployeeConfirmed == true)
+                                            {
+                                                @* Approved: green row and Reject button *@
+
+                                                <span class="badge bg-success me-1">
+                                                    Approved
+                                                </span>
+
+                                                <form asp-area="" asp-controller="Leaves"
+                                                      asp-action="AlternativeReject"
+                                                      asp-route-id="@item.Id"
+                                                      method="post"
+                                                      class="d-inline">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="fromDate"
+                                                           value="@(Model.FromDate?.ToString("yyyy-MM-dd"))" />
+
+                                                    <input type="hidden"
+                                                           name="toDate"
+                                                           value="@(Model.ToDate?.ToString("yyyy-MM-dd"))" />
+
+                                                    <input type="hidden"
+                                                           name="employeeCode"
+                                                           value="@Model.EmployeeCode" />
+
+                                                    <input type="hidden"
+                                                           name="leaveTypeId"
+                                                           value="@Model.LeaveTypeId" />
+
+                                                    <input type="hidden"
+                                                           name="approvalStatus"
+                                                           value="All" />
+
+                                                    <input type="hidden"
+                                                           name="page"
+                                                           value="@Model.Page" />
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-danger"
+                                                            onclick="return confirm('Change your decision from Approved to Rejected?');">
+
+                                                        <i class="bi bi-x-circle me-1"></i>
+                                                        Reject
+                                                    </button>
+                                                </form>
+                                            }
+                                            else if (item.AlternativeEmployeeConfirmed == false)
+                                            {
+                                                @* Rejected: red row and Approve button *@
+
+                                                <span class="badge bg-danger me-1">
+                                                    Rejected
+                                                </span>
+
+                                                <form asp-area="" asp-controller="Leaves"
+                                                      asp-action="AlternativeApprove"
+                                                      asp-route-id="@item.Id"
+                                                      method="post"
+                                                      class="d-inline">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="fromDate"
+                                                           value="@(Model.FromDate?.ToString("yyyy-MM-dd"))" />
+
+                                                    <input type="hidden"
+                                                           name="toDate"
+                                                           value="@(Model.ToDate?.ToString("yyyy-MM-dd"))" />
+
+                                                    <input type="hidden"
+                                                           name="employeeCode"
+                                                           value="@Model.EmployeeCode" />
+
+                                                    <input type="hidden"
+                                                           name="leaveTypeId"
+                                                           value="@Model.LeaveTypeId" />
+
+                                                    <input type="hidden"
+                                                           name="approvalStatus"
+                                                           value="All" />
+
+                                                    <input type="hidden"
+                                                           name="page"
+                                                           value="@Model.Page" />
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-success"
+                                                            onclick="return confirm('Change your decision from Rejected to Approved?');">
+
+                                                        <i class="bi bi-check-circle me-1"></i>
+                                                        Approve
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                @* Pending alternative decision: normal row *@
+
+                                                <form asp-area="" asp-controller="Leaves"
+                                                      asp-action="AlternativeApprove"
+                                                      asp-route-id="@item.Id"
+                                                      method="post"
+                                                      class="d-inline">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="approvalStatus"
+                                                           value="All" />
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-success"
+                                                            onclick="return confirm('Approve this leave request?');">
+
+                                                        <i class="bi bi-check-circle me-1"></i>
+                                                        Approve
+                                                    </button>
+                                                </form>
+
+                                                <form asp-area="" asp-controller="Leaves"
+                                                      asp-action="AlternativeReject"
+                                                      asp-route-id="@item.Id"
+                                                      method="post"
+                                                      class="d-inline">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="approvalStatus"
+                                                           value="All" />
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-danger"
+                                                            onclick="return confirm('Reject this leave request?');">
+
+                                                        <i class="bi bi-x-circle me-1"></i>
+                                                        Reject
+                                                    </button>
+                                                </form>
+                                            }
+                                        }
+
+                                        @* =====================================================
+       MANAGER ACTIONS
+       ===================================================== *@
+
+                                        else if (item.IsCurrentUserManager)
+                                        {
+                                            if (!item.CanChangeDecision)
+                                            {
+                                                @* Start date reached. Show status only. *@
+
+                                                if (item.ManagerConfirmed == true)
+                                                {
+                                                    <span class="badge bg-success">
+                                                        <i class="bi bi-check-circle me-1"></i>
+                                                        Approved
+                                                    </span>
+                                                }
+                                                else if (item.ManagerConfirmed == false)
+                                                {
+                                                    <span class="badge bg-danger">
+                                                        <i class="bi bi-x-circle me-1"></i>
+                                                        Rejected
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">
+                                                        Closed
+                                                    </span>
+                                                }
+                                            }
+                                            else if (item.ManagerConfirmed == true)
+                                            {
+                                                @* Approved: green row and Reject button *@
+
+                                                <span class="badge bg-success me-1">
+                                                    Approved
+                                                </span>
+
+                                                <form asp-area="" asp-controller="Leaves"
+                                                      asp-action="ManagerReject"
+                                                      asp-route-id="@item.Id"
+                                                      method="post"
+                                                      class="d-inline">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="approvalStatus"
+                                                           value="All" />
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-danger"
+                                                            onclick="return confirm('Change the manager decision from Approved to Rejected?');">
+
+                                                        <i class="bi bi-x-circle me-1"></i>
+                                                        Reject
+                                                    </button>
+                                                </form>
+                                            }
+                                            else if (item.ManagerConfirmed == false)
+                                            {
+                                                @* Rejected: red row and Approve button *@
+
+                                                if (!item.AlternativeEmployeeCode.HasValue ||
+                                                item.AlternativeEmployeeConfirmed == true)
+                                                {
+                                                    <span class="badge bg-danger me-1">
+                                                        Rejected
+                                                    </span>
+
+                                                    <form asp-area="" asp-controller="Leaves"
+                                                          asp-action="ManagerApprove"
+                                                          asp-route-id="@item.Id"
+                                                          method="post"
+                                                          class="d-inline">
+
+                                                        @Html.AntiForgeryToken()
+
+                                                        <input type="hidden"
+                                                               name="approvalStatus"
+                                                               value="All" />
+
+                                                        <button type="submit"
+                                                                class="btn btn-sm btn-success"
+                                                                onclick="return confirm('Change the manager decision from Rejected to Approved?');">
+
+                                                            <i class="bi bi-check-circle me-1"></i>
+                                                            Approve
+                                                        </button>
+                                                    </form>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-warning text-dark">
+                                                        Waiting Alternative
+                                                    </span>
+                                                }
+                                            }
+                                            else if (item.AlternativeEmployeeCode.HasValue &&
+                                            item.AlternativeEmployeeConfirmed != true)
+                                            {
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="bi bi-hourglass-split me-1"></i>
+                                                    Waiting Alternative
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                @* Pending manager decision: normal row *@
+
+                                                <form asp-area="" asp-controller="Leaves"
+                                                      asp-action="ManagerApprove"
+                                                      asp-route-id="@item.Id"
+                                                      method="post"
+                                                      class="d-inline">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="approvalStatus"
+                                                           value="All" />
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-success"
+                                                            onclick="return confirm('Approve this leave request?');">
+
+                                                        <i class="bi bi-check-circle me-1"></i>
+                                                        Approve
+                                                    </button>
+                                                </form>
+
+                                                <form asp-area="" asp-controller="Leaves"
+                                                      asp-action="ManagerReject"
+                                                      asp-route-id="@item.Id"
+                                                      method="post"
+                                                      class="d-inline">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="approvalStatus"
+                                                           value="All" />
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-danger"
+                                                            onclick="return confirm('Reject this leave request?');">
+
+                                                        <i class="bi bi-x-circle me-1"></i>
+                                                        Reject
+                                                    </button>
+                                                </form>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">
+                                                No action available
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td>
+                                        @if (item.IsCurrentUserManager &&
+                                                                        item.IsCurrentUserAlternative)
+                                        {
+                                            <span class="badge bg-dark">
+                                                Manager / Alternative
+                                            </span>
+                                        }
+                                        else if (item.IsCurrentUserManager)
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Manager
+                                            </span>
+                                        }
+                                        else if (item.IsCurrentUserAlternative)
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Alternative Employee
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                -
+                                            </span>
+                                        }
+                                    </td>
+
+
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+
+                                <td colspan="9"
+                                    class="text-center text-muted py-5">
+
+                                    <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+
+                                    No leave requests matched the selected filters.
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            @* =================================================
+               PAGINATION
+               ================================================= *@
+
+            @if (Model.TotalPages > 1)
+            {
+                <div class="d-flex justify-content-between align-items-center mt-4">
+
+                    <div class="text-muted">
+
+                        Page <strong>@Model.Page</strong>
+                        of <strong>@Model.TotalPages</strong>
+
+                    </div>
+
+
+                    <ul class="pagination mb-0">
+
+                        <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
+
+                            @if (Model.HasPreviousPage)
+                            {
+                                <a class="page-link"
+                                   href="@Url.Action(
+                                                                          "ManagerApprovals",
+                                                                          "Leaves",
+                                                                          new
+                                                                          {
+                                                                              page = Model.Page - 1,
+                                                                              fromDate = Model.FromDate?.ToString("yyyy-MM-dd"),
+                                                                              toDate = Model.ToDate?.ToString("yyyy-MM-dd"),
+                                                                              employeeCode = Model.EmployeeCode,
+                                                                              managerId = Model.ManagerId,
+                                                                              leaveTypeId = Model.LeaveTypeId,
+                                                                              approvalStatus = Model.ApprovalStatus
+                                                                          })">
+                            Previous
+                        </a>
+                                                }
+                            else
+                            {
+                                <span class="page-link">
+                                    Previous
+                                </span>
+                            }
+
+                        </li>
+
+
+                        <li class="page-item active">
+
+                            <span class="page-link">
+                                @Model.Page
+                            </span>
+
+                        </li>
+
+
+                        <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
+
+                            @if (Model.HasNextPage)
+                            {
+                                <a class="page-link"
+                                   href="@Url.Action(
+                                                                          "ManagerApprovals",
+                                                                          "Leaves",
+                                                                          new
+                                                                          {
+                                                                              page = Model.Page + 1,
+                                                                              fromDate = Model.FromDate?.ToString("yyyy-MM-dd"),
+                                                                              toDate = Model.ToDate?.ToString("yyyy-MM-dd"),
+                                                                              employeeCode = Model.EmployeeCode,
+                                                                              managerId = Model.ManagerId,
+                                                                              leaveTypeId = Model.LeaveTypeId,
+                                                                              approvalStatus = Model.ApprovalStatus
+                                                                          })">
+                            Next
+                        </a>
+                                                }
+                            else
+                            {
+                                <span class="page-link">
+                                    Next
+                                </span>
+                            }
+
+                        </li>
+
+                    </ul>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

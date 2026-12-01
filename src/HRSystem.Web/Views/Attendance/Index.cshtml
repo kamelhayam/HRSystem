@@ -1,0 +1,101 @@
+﻿@{
+    ViewData["Title"] = "Attendance";
+}
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+        <h2>Attendance</h2>
+
+        <p class="text-muted">
+            Choose Attendance Type
+        </p>
+    </div>
+
+
+    <div class="row g-4">
+
+        @* ================================
+           MANUAL ATTENDANCE
+           ================================ *@
+
+        <div class="col-md-6">
+
+            <div class="card shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <h3 class="text-primary">
+                        Manual Attendance
+                    </h3>
+
+                    <p class="text-muted mt-3">
+                        Attendance transactions entered
+                        manually through the security system.
+                    </p>
+
+                    <div class="alert alert-light">
+                        Source:
+                        <strong>
+                            tblSecurityTransactionsLog
+                        </strong>
+                    </div>
+
+                    <a asp-controller="Attendance"
+                       asp-action="Manual"
+                       class="btn btn-primary">
+
+                        Open Manual Attendance
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        @* ================================
+           FINGERPRINT ATTENDANCE
+           ================================ *@
+
+        <div class="col-md-6">
+
+            <div class="card shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <h3 class="text-success">
+                        Fingerprint Attendance
+                    </h3>
+
+                    <p class="text-muted mt-3">
+                        Attendance transactions received
+                        automatically from fingerprint machines.
+                    </p>
+
+                    <div class="alert alert-light">
+                        Source:
+                        <strong>
+                            tblTransactions
+                        </strong>
+                    </div>
+
+                    <a asp-controller="Attendance"
+                       asp-action="Fingerprint"
+                       class="btn btn-success">
+
+                        Open Fingerprint Attendance
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

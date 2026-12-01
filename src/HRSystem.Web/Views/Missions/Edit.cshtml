@@ -1,0 +1,152 @@
+﻿@model HRSystem.Web.ViewModels.MissionRequestViewModel
+
+@{
+    ViewData["Title"] = "Edit Mission";
+}
+
+<div class="container-fluid">
+
+    @* =====================================================
+       HEADER
+       ===================================================== *@
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+
+            <h2 class="mb-1">
+
+                <i class="bi bi-pencil-square text-success me-2"></i>
+
+                Edit Mission
+
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                Update mission request #@Model.MissionId
+
+            </p>
+
+        </div>
+
+
+        <a asp-area="" asp-controller="Missions"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-1"></i>
+
+            Back to Missions
+
+        </a>
+
+    </div>
+
+
+    @* =====================================================
+       EDIT CARD
+       ===================================================== *@
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+
+            <strong>
+
+                <i class="bi bi-briefcase text-success me-2"></i>
+
+                Mission Information
+
+            </strong>
+
+
+            <span class="badge bg-light text-dark border">
+
+                Mission #@Model.MissionId
+
+            </span>
+
+        </div>
+
+
+        <div class="card-body">
+
+            @* =================================================
+               EDIT FORM
+               ================================================= *@
+
+            <form asp-area="" asp-controller="Missions"
+                  asp-action="Edit"
+                  asp-route-id="@Model.MissionId"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+
+                @* =============================================
+                   SHARED MISSION FORM
+                   ============================================= *@
+
+                <partial name="_MissionForm"
+                         model="Model" />
+
+
+                @* =============================================
+                   ACTION BUTTONS
+                   ============================================= *@
+
+                <hr class="my-4" />
+
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+                    <div class="text-muted small">
+
+                        <i class="bi bi-info-circle me-1"></i>
+
+                        Changes are allowed while the mission request
+                        is still pending.
+
+                    </div>
+
+
+                    <div class="d-flex gap-2">
+
+                        <a asp-area="" asp-controller="Missions"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary">
+
+                            <i class="bi bi-x-circle me-1"></i>
+
+                            Cancel
+
+                        </a>
+
+
+                        <button type="submit"
+                                class="btn btn-success">
+
+                            <i class="bi bi-save me-1"></i>
+
+                            Save Changes
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}

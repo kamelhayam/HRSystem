@@ -1,0 +1,412 @@
+﻿@model HRSystem.Web.ViewModels.Permissions.PermissionIndexViewModel
+@{
+    ViewData["Title"] = "My Permissions";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold text-success mb-1">
+                My Permissions
+            </h2>
+
+            <p class="text-muted mb-0">
+                View and manage your permission requests.
+            </p>
+        </div>
+
+        <a asp-action="Create"
+           class="btn btn-success">
+
+            <i class="bi bi-plus-lg"></i>
+            New Permission
+
+        </a>
+
+    </div>
+
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+
+            <i class="bi bi-check-circle me-1"></i>
+
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"></button>
+
+        </div>
+    }
+
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+
+            <i class="bi bi-exclamation-circle me-1"></i>
+
+            @TempData["ErrorMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"></button>
+
+        </div>
+    }
+
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="mb-0 text-success fw-bold">
+                <i class="bi bi-list-check"></i>
+                Permission Requests
+            </h5>
+
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Employee</th>
+
+                            <th>Date</th>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Reason</th>
+                            <th>Paid</th>
+                            <th>Status</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+@if (Model.Permissions != null && Model.Permissions.Any())
+
+                    {
+                        foreach (var item in Model.Permissions)
+                        {
+                            <tr class="@item.StatusCssClass">
+                                <td>
+    <div class="fw-semibold">@item.EmployeeName</div>
+    <small class="text-muted">Emp. Code: @item.EmpCode</small>
+</td>
+                                <td class="fw-semibold">
+                                    @item.StartDate
+                                </td>
+
+                                <td>
+                                    @item.StartTime
+                                </td>
+
+                                <td>
+                                    @item.EndTime
+                                </td>
+
+                                <td>
+                                    @item.Description
+                                </td>
+
+                                <td>
+                                    @if (item.Paied == true)
+                                    {
+                                        <span class="badge bg-success">
+                                            Yes
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                            No
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+
+                                    @if (item.StatusText == "Approved")
+                                    {
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle"></i>
+                                            Approved
+                                        </span>
+                                    }
+                                    else if (item.StatusText == "Rejected")
+                                    {
+                                        <span class="badge bg-danger">
+                                            <i class="bi bi-x-circle"></i>
+                                            Rejected
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="bi bi-hourglass-split"></i>
+                                            Pending
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td class="text-center">
+
+                                    <div class="btn-group">
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.ReqId"
+                                           class="btn btn-sm btn-outline-success"
+                                           title="Details">
+
+                                            <i class="bi bi-eye"></i>
+
+                                        </a>
+
+
+                                        @if (item.StatusText == "Pending")
+                                        {
+                                            <a asp-action="Edit"
+                                               asp-route-id="@item.ReqId"
+                                               class="btn btn-sm btn-outline-primary"
+                                               title="Edit">
+
+                                                <i class="bi bi-pencil"></i>
+
+                                            </a>
+
+
+                                            <form asp-action="Delete"
+                                                  asp-route-id="@item.ReqId"
+                                                  method="post"
+                                                  class="d-inline">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-danger"
+                                                        title="Delete"
+                                                        onclick="return confirm('Are you sure you want to delete this permission request?');">
+
+                                                    <i class="bi bi-trash"></i>
+
+                                                </button>
+
+                                            </form>
+                                        }
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+
+                            <td colspan="8"
+                                class="text-center py-5 text-muted">
+
+                                <i class="bi bi-clock-history fs-1 d-block mb-3"></i>
+
+                                No permission requests found.
+
+                            </td>
+
+                        </tr>
+                    }
+
+                    </tbody>
+
+                </table>
+
+                <!-- ===================================================== -->
+<!-- Pagination -->
+<!-- ===================================================== -->
+
+@if (Model.TotalItems > 0)
+{
+    <div class="d-flex flex-column flex-md-row
+                justify-content-between
+                align-items-center
+                gap-3 p-3 border-top bg-white">
+
+        <!-- Record information -->
+        <div class="text-muted small">
+
+            @{
+                int startRecord =
+                    ((Model.CurrentPage - 1) * Model.PageSize) + 1;
+
+                int endRecord =
+                    Math.Min(
+                        Model.CurrentPage * Model.PageSize,
+                        Model.TotalItems);
+            }
+
+            Showing
+            <strong>@startRecord</strong>
+            to
+            <strong>@endRecord</strong>
+            of
+            <strong>@Model.TotalItems</strong>
+            permission requests
+
+        </div>
+
+
+        <!-- Page navigation -->
+        @if (Model.TotalPages > 1)
+        {
+            <nav aria-label="Permissions pagination">
+
+                <ul class="pagination pagination-sm mb-0">
+
+                    <!-- Previous -->
+                    <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+
+                        <a class="page-link"
+                           asp-controller="Permissions"
+                           asp-action="Index"
+                           asp-route-page="@(Model.CurrentPage - 1)">
+
+                            <i class="bi bi-chevron-left"></i>
+                            Previous
+
+                        </a>
+
+                    </li>
+
+
+                    @{
+                        int startPage =
+                            Math.Max(
+                                1,
+                                Model.CurrentPage - 2);
+
+                        int endPage =
+                            Math.Min(
+                                Model.TotalPages,
+                                Model.CurrentPage + 2);
+                    }
+
+
+                    <!-- First page -->
+                    @if (startPage > 1)
+                    {
+                        <li class="page-item">
+
+                            <a class="page-link"
+                               asp-controller="Permissions"
+                               asp-action="Index"
+                               asp-route-page="1">
+                                1
+                            </a>
+
+                        </li>
+
+
+                        @if (startPage > 2)
+                        {
+                            <li class="page-item disabled">
+
+                                <span class="page-link">
+                                    ...
+                                </span>
+
+                            </li>
+                        }
+                    }
+
+
+                    <!-- Page numbers -->
+                    @for (int i = startPage;
+                          i <= endPage;
+                          i++)
+                    {
+                        <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+
+                            <a class="page-link"
+                               asp-controller="Permissions"
+                               asp-action="Index"
+                               asp-route-page="@i">
+                                @i
+                            </a>
+
+                        </li>
+                    }
+
+
+                    <!-- Last page -->
+                    @if (endPage < Model.TotalPages)
+                    {
+                        @if (endPage < Model.TotalPages - 1)
+                        {
+                            <li class="page-item disabled">
+
+                                <span class="page-link">
+                                    ...
+                                </span>
+
+                            </li>
+                        }
+
+                        <li class="page-item">
+
+                            <a class="page-link"
+                               asp-controller="Permissions"
+                               asp-action="Index"
+                               asp-route-page="@Model.TotalPages">
+                                @Model.TotalPages
+                            </a>
+
+                        </li>
+                    }
+
+
+                    <!-- Next -->
+                    <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+
+                        <a class="page-link"
+                           asp-controller="Permissions"
+                           asp-action="Index"
+                           asp-route-page="@(Model.CurrentPage + 1)">
+
+                            Next
+                            <i class="bi bi-chevron-right"></i>
+
+                        </a>
+
+                    </li>
+
+                </ul>
+
+            </nav>
+        }
+
+    </div>
+}
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,358 @@
+@model IReadOnlyList<HRSystem.Application.DTOs.EmployeeDto>
+
+@{
+    ViewData["Title"] = "Employees";
+
+     int currentPage = ViewBag.CurrentPage ?? 1;
+    bool hasNextPage = ViewBag.HasNextPage ?? false;
+     string search = ViewBag.Search as string ?? "";
+}
+
+<div class="container-fluid">
+
+    @* =========================================================
+       HEADER
+       ========================================================= *@
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="mb-1">Employees</h2>
+            <p class="text-muted mb-0">
+                Employee Management
+            </p>
+        </div>
+
+        <div>
+            <a asp-controller="Employees"
+               asp-action="Create"
+               class="btn btn-primary">
+                + Add Employee
+            </a>
+        </div>
+
+    </div>
+
+
+    @* =========================================================
+       SUCCESS / ERROR MESSAGES
+       ========================================================= *@
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    @* =========================================================
+       SEARCH
+       ========================================================= *@
+
+    <div class="card mb-4">
+
+        <div class="card-body">
+
+            <form method="get"
+                  asp-controller="Employees"
+                  asp-action="Index">
+
+                <div class="row g-2">
+
+                    <div class="col-md-8">
+
+                        <input type="text"
+                               name="search"
+                               value="@search"
+                               class="form-control"
+                               placeholder="Search by employee code, name, email or mobile..." />
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Search
+                        </button>
+
+                        <a asp-controller="Employees"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary">
+                            Clear
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    @* =========================================================
+       EMPLOYEE TABLE
+       ========================================================= *@
+
+    <div class="card">
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-striped table-hover align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th>
+                                Employee #
+                            </th>
+
+                            <th>
+                                Name
+                            </th>
+
+                            <th>
+                                Department
+                            </th>
+
+                            <th>
+                                Job Title
+                            </th>
+
+                            <th>
+                                Email
+                            </th>
+
+                            <th>
+                                Mobile
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                            <th class="text-center">
+                                Actions
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model != null && Model.Count > 0)
+                        {
+                            foreach (var employee in Model)
+                            {
+                                <tr>
+
+                                    <td>
+                                        @employee.EmployeeNumber
+                                    </td>
+
+                                    <td>
+                                        @employee.FullNameEn
+                                    </td>
+
+                                    <td>
+                                        @(employee.DepartmentName ?? "-")
+                                    </td>
+
+                                    <td>
+                                        @(employee.JobTitleName ?? "-")
+                                    </td>
+
+                                    <td>
+                                        @(employee.WorkEmail ?? "-")
+                                    </td>
+
+                                    <td>
+                                        @(employee.Mobile ?? "-")
+                                    </td>
+
+                                    <td>
+
+                                        @if (employee.Active == "Y")
+                                        {
+                                            <span class="badge bg-success">
+                                                Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Inactive
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td class="text-center">
+
+                                        <a asp-controller="Employees"
+                                           asp-action="Edit"
+                                           asp-route-id="@employee.Id"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Edit
+                                        </a>
+
+                                        <form asp-controller="Employees"
+                                              asp-action="Delete"
+                                              asp-route-id="@employee.Id"
+                                              method="post"
+                                              class="d-inline">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    onclick="return confirm('Are you sure you want to delete this employee?');">
+                                                Delete
+                                            </button>
+
+                                        </form>
+
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+
+                                <td colspan="8"
+                                    class="text-center text-muted py-4">
+
+                                    No employees found.
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            @* =================================================
+               PAGINATION
+               ================================================= *@
+
+            @{
+         
+
+                int totalPages = ViewBag.TotalPages != null
+                ? (int)ViewBag.TotalPages
+                : 1;
+
+                int totalEmployees = ViewBag.TotalEmployees != null
+                ? (int)ViewBag.TotalEmployees
+                : 0;
+
+            }
+
+            <div class="d-flex justify-content-between align-items-center mt-3">
+
+                <div class="text-muted">
+                    Page <strong>@currentPage</strong>
+                    of <strong>@totalPages</strong>
+
+                    |
+                    Total <strong>@totalEmployees</strong> Employees
+                </div>
+
+                <nav>
+                    <ul class="pagination mb-0">
+
+                        @* PREVIOUS *@
+                        <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+
+                            <a class="page-link"
+                               href="@Url.Action(
+                                                      "Index",
+                                                      "Employees",
+                                                      new
+                                                      {
+                                                          page = currentPage - 1,
+                                                          search = search
+                                                      })">
+
+                                Previous
+                            </a>
+
+                        </li>
+
+
+                        @* CURRENT PAGE *@
+                        <li class="page-item active">
+
+                            <span class="page-link">
+                                @currentPage
+                            </span>
+
+                        </li>
+
+
+                        @* NEXT *@
+                        <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+
+                            <a class="page-link"
+                               href="@Url.Action(
+                                                      "Index",
+                                                      "Employees",
+                                                      new
+                                                      {
+                                                          page = currentPage + 1,
+                                                          search = search
+                                                      })">
+
+                                Next
+                            </a>
+
+                        </li>
+
+                    </ul>
+                </nav>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

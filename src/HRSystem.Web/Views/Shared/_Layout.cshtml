@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1" />
+
+    <title>@ViewData["Title"] - HR System</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" />
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+</head>
+
+
+<body>
+
+    <div class="app-shell">
+
+        @* =====================================================
+       SIDEBAR
+       ===================================================== *@
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <aside class="app-sidebar">
+
+                @* BRAND *@
+
+                <div class="sidebar-brand">
+
+                    <div class="brand-logo">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+
+                    <div>
+                        <div class="brand-title">
+                            HR System
+                        </div>
+
+                        <div class="brand-subtitle">
+                            Human Resources
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="sidebar-menu">
+
+                    @* MAIN *@
+
+                    <div class="menu-title">
+                        MAIN
+                    </div>
+
+                    <a asp-area="" asp-controller="Home"
+                       asp-action="Index"
+                       class="menu-link">
+
+                        <i class="bi bi-grid"></i>
+
+                        <span>
+                            Dashboard
+                        </span>
+
+                    </a>
+
+
+                    @* PEOPLE *@
+
+                    <div class="menu-title">
+                        PEOPLE
+                    </div>
+
+
+
+                    @if (User.IsInRole("Admin") ||
+     User.IsInRole("SuperAdmin"))
+{
+    <div class="menu-item">
+
+        <a href="#adminControlSubmenu"
+           class="menu-link"
+           data-bs-toggle="collapse"
+           role="button"
+           aria-expanded="false">
+
+            <i class="bi bi-shield-lock"></i>
+
+            <span>
+                Admin Control Panel
+            </span>
+
+            <i class="bi bi-chevron-down ms-auto"></i>
+
+        </a>
+
+        <div class="collapse"
+             id="adminControlSubmenu">
+
+            <div class="submenu">
+
+                <a asp-area="Admin"
+                   asp-controller="Dashboard"
+                   asp-action="Index"
+                   class="menu-link">
+
+                    <i class="bi bi-speedometer2"></i>
+
+                    <span>Dashboard</span>
+
+                </a>
+
+                <a asp-area="Admin"
+                   asp-controller="Users"
+                   asp-action="Index"
+                   class="menu-link">
+
+                    <i class="bi bi-people"></i>
+
+                    <span>Users</span>
+
+                </a>
+
+                <a asp-area="Admin"
+                   asp-controller="Roles"
+                   asp-action="Index"
+                   class="menu-link">
+
+                    <i class="bi bi-person-badge"></i>
+
+                    <span>Roles</span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+}
+                    <a asp-area="" asp-controller="Employees"
+                       asp-action="Index"
+                       class="menu-link">
+
+                        <i class="bi bi-people"></i>
+
+                        <span>
+                            Employees
+                        </span>
+
+                    </a>
+
+
+                    @* ATTENDANCE *@
+
+                    <div class="menu-title">
+                        ATTENDANCE
+                    </div>
+
+                    <a asp-area="" asp-controller="Attendance"
+                       asp-action="Index"
+                       class="menu-link">
+
+                        <i class="bi bi-clock-history"></i>
+
+                        <span>
+                            Attendance
+                        </span>
+
+                    </a>
+
+                    <a asp-area="" asp-controller="Attendance"
+                       asp-action="Fingerprint"
+                       class="menu-link menu-child">
+
+                        <i class="bi bi-fingerprint"></i>
+
+                        <span>
+                            Automatic Attendance
+                        </span>
+
+                    </a>
+
+                    <a asp-area="" asp-controller="Attendance"
+                       asp-action="Manual"
+                       class="menu-link menu-child">
+
+                        <i class="bi bi-pencil-square"></i>
+
+                        <span>
+                            Manual Attendance
+                        </span>
+
+                    </a>
+
+
+                    @* TIME OFF *@
+
+                    <div class="menu-title">
+                        TIME OFF
+                    </div>
+                    @{
+                        var currentController =
+                        ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+
+                        var currentAction =
+                        ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+                        
+                   bool missionsOpen =  string.Equals( currentController,"Missions",  StringComparison.OrdinalIgnoreCase);
+                  
+                    }
+                  
+                    
+                    <div class="menu-group">
+
+                        <!-- LEAVE MAIN BUTTON -->
+
+
+                        @* =====================================================
+   LEAVE MANAGEMENT MENU
+   ===================================================== *@
+
+<div class="menu-item">
+
+    <a class="menu-link d-flex align-items-center"
+       data-bs-toggle="collapse"
+       href="#leaveMenu"
+       role="button"
+       aria-expanded="@(currentController == "Leaves" ? "true" : "false")"
+       aria-controls="leaveMenu">
+
+        <i class="bi bi-calendar2-check me-2"></i>
+
+        <span class="flex-grow-1">
+            Leave
+        </span>
+
+        <i class="bi bi-chevron-down small"></i>
+
+    </a>
+
+
+    <div class="collapse @(currentController == "Leaves" ? "show" : "")"
+         id="leaveMenu">
+
+        <div class="ps-4 mt-1">
+
+            @* LEAVE REQUESTS *@
+
+                                    <a asp-area="" asp-controller="Leaves"
+               asp-action="Index"
+               class="menu-link d-block py-2 @(currentController == "Leaves" && currentAction == "Index" ? "active" : "")">
+
+                <i class="bi bi-list-check me-2"></i>
+
+                <span>
+                    Leave Requests
+                </span>
+
+            </a>
+
+
+            @* NEW LEAVE REQUEST *@
+
+                                    <a asp-area="" asp-controller="Leaves"
+               asp-action="Create"
+               class="menu-link d-block py-2 @(currentController == "Leaves" && currentAction == "Create" ? "active" : "")">
+
+                <i class="bi bi-calendar-plus me-2"></i>
+
+                <span>
+                    New Leave Request
+                </span>
+
+            </a>
+
+
+            @* LEAVE APPROVALS *@
+
+                                    <a asp-area="" asp-controller="Leaves"
+               asp-action="ManagerApprovals"
+               class="menu-link d-block py-2 @(currentController == "Leaves" && currentAction == "ManagerApprovals" ? "active" : "")">
+
+                <i class="bi bi-person-check me-2"></i>
+
+                <span>
+                    Leave Approvals
+                </span>
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+                   @* =====================================================
+   MISSIONS MENU
+   ===================================================== *@
+
+<div class="menu-item">
+
+    <a class="menu-link d-flex align-items-center"
+       data-bs-toggle="collapse"
+       href="#missionsSubmenu"
+       role="button"
+       aria-expanded="@(missionsOpen ? "true" : "false")"
+       aria-controls="missionsSubmenu">
+
+        <i class="bi bi-briefcase me-2"></i>
+
+        <span class="flex-grow-1">
+            Missions
+        </span>
+
+        <i class="bi bi-chevron-down small"></i>
+
+    </a>
+
+<div class="collapse @(missionsOpen ? "show" : "")"
+     id="missionsSubmenu">
+
+        <div class="ps-4 mt-1">
+
+            @* ALL MISSIONS *@
+                                    <a asp-area="" asp-controller="Missions"
+   asp-action="Index"
+   class="menu-link d-block py-2 @(currentController == "Missions" && currentAction == "Index" ? "active" : "")">
+
+    <i class="bi bi-list-ul me-2"></i>
+    <span>All Missions</span>
+
+</a>
+
+
+            @* NEW MISSION *@
+                                    <a asp-area="" asp-controller="Missions"
+   asp-action="Create"
+   class="menu-link d-block py-2 @(currentController == "Missions" && currentAction == "Create" ? "active" : "")">
+
+    <i class="bi bi-plus-circle me-2"></i>
+    <span>New Mission</span>
+
+</a>
+
+
+            @* APPROVAL INBOX *@
+                                    <a asp-area="" asp-controller="Missions"
+   asp-action="ManagerApprovals"
+   class="menu-link d-block py-2 @(currentController == "Missions" && currentAction == "ManagerApprovals" ? "active" : "")">
+
+    <i class="bi bi-person-check me-2"></i>
+    <span>Mission Approvals</span>
+
+</a>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+<div class="menu-item">
+
+    <a href="#permissionsSubmenu"
+       class="menu-link"
+       data-bs-toggle="collapse"
+       role="button"
+       aria-expanded="false"
+       aria-controls="permissionsSubmenu">
+
+        <i class="bi bi-clock"></i>
+
+        <span>
+            Permissions
+        </span>
+
+        <i class="bi bi-chevron-down ms-auto"></i>
+
+    </a>
+
+
+    <div class="collapse"
+         id="permissionsSubmenu">
+
+        <div class="submenu">
+
+            <!-- My Permissions -->
+                                    <a asp-area="" asp-controller="Permissions"
+               asp-action="Index"
+               class="menu-link">
+
+                <i class="bi bi-list-check"></i>
+
+                <span>
+                    My Permissions
+                </span>
+
+            </a>
+
+
+            <!-- New Permission -->
+                                    <a asp-area="" asp-controller="Permissions"
+               asp-action="Create"
+               class="menu-link">
+
+                <i class="bi bi-plus-circle"></i>
+
+                <span>
+                    New Permission
+                </span>
+
+            </a>
+
+
+            <!-- Manager Approval -->
+                                    <a asp-area="" asp-controller="Permissions"
+               asp-action="ManagerApproval"
+               class="menu-link">
+
+                <i class="bi bi-person-check"></i>
+
+                <span>
+                    Manager Approval
+                </span>
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+                    @* PAYROLL *@
+
+                    <div class="menu-title">
+                        PAYROLL
+                    </div>
+
+                        <a asp-area="" asp-controller="Penalties"
+                       asp-action="Index"
+                       class="menu-link">
+
+                        <i class="bi bi-exclamation-triangle"></i>
+
+                        <span>
+                            Penalties
+                        </span>
+
+                    </a>
+
+                        <a asp-area="" asp-controller="Payroll"
+                       asp-action="Index"
+                       class="menu-link">
+
+                        <i class="bi bi-wallet2"></i>
+
+                        <span>
+                            Payroll
+                        </span>
+
+                    </a>
+
+                        <a asp-area="" asp-controller="Payroll"
+                       asp-action="Payslips"
+                       class="menu-link">
+
+                        <i class="bi bi-receipt"></i>
+
+                        <span>
+                            Payslips
+                        </span>
+
+                    </a>
+
+
+                    @* ANALYTICS *@
+
+                    <div class="menu-title">
+                        ANALYTICS
+                    </div>
+
+                        <a asp-area="" asp-controller="Reports"
+                       asp-action="Index"
+                       class="menu-link">
+
+                        <i class="bi bi-bar-chart"></i>
+
+                        <span>
+                            Reports
+                        </span>
+
+                    </a>
+
+
+                    @* ADMIN *@
+
+                    @if (User.IsInRole("SuperAdmin"))
+                    {
+                        <div class="menu-title">
+                            ADMINISTRATION
+                        </div>
+
+                            <a asp-area="" asp-controller="Users"
+                           asp-action="Index"
+                           class="menu-link">
+
+                            <i class="bi bi-person-gear"></i>
+
+                            <span>
+                                Users
+                            </span>
+
+                        </a>
+
+                            <a asp-area="" asp-controller="Roles"
+                           asp-action="Index"
+                           class="menu-link">
+
+                            <i class="bi bi-shield-check"></i>
+
+                            <span>
+                                Roles
+                            </span>
+
+                        </a>
+                    }
+
+                </div>
+
+            </aside>
+        }
+
+
+        @* =====================================================
+       MAIN
+       ===================================================== *@
+
+        <div class="app-main">
+
+            @* TOP BAR *@
+
+            <header class="topbar">
+
+                <div>
+
+                    <button type="button"
+                            class="sidebar-toggle"
+                            id="sidebarToggle">
+
+                        <i class="bi bi-list"></i>
+
+                    </button>
+
+                </div>
+
+
+                <div class="topbar-user">
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="user-avatar">
+
+                            <i class="bi bi-person"></i>
+
+                        </div>
+
+                        <div class="user-info">
+
+                            <span class="user-name">
+                                @User.Identity.Name
+                            </span>
+
+                            <small>
+                                HR System
+                            </small>
+
+                        </div>
+
+                        <form asp-area="" asp-controller="Account"
+                              asp-action="Logout"
+                              method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="logout-button"
+                                    title="Logout">
+
+                                <i class="bi bi-box-arrow-right"></i>
+
+                            </button>
+
+                        </form>
+                    }
+
+                </div>
+
+            </header>
+
+
+            @* PAGE CONTENT *@
+
+            <main class="page-content">
+
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show">
+
+                        <i class="bi bi-check-circle me-2"></i>
+
+                        @TempData["Success"]
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert">
+                        </button>
+
+                    </div>
+                }
+
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show">
+
+                        @TempData["Error"]
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert">
+                        </button>
+
+                    </div>
+                }
+
+                @RenderBody()
+
+            </main>
+
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+      JQUERY
+      ===================================================== -->
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+
+    <!-- =====================================================
+         BOOTSTRAP
+         ===================================================== -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+    <!-- =====================================================
+         SELECT2
+         ===================================================== -->
+
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+
+    <!-- =====================================================
+         SIDEBAR
+         ===================================================== -->
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const button =
+                document.getElementById("sidebarToggle");
+
+            if (button) {
+
+                button.addEventListener("click", function () {
+
+                    document.body.classList.toggle(
+                        "sidebar-collapsed"
+                    );
+
+                });
+
+            }
+
+        });
+    </script>
+
+
+    <!-- =====================================================
+         PAGE-SPECIFIC SCRIPTS
+         ===================================================== -->
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>

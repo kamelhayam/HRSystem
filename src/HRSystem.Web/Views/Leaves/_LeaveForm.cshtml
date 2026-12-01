@@ -1,0 +1,479 @@
+﻿@model HRSystem.Web.ViewModels.LeaveRequestViewModel
+
+<div asp-validation-summary="ModelOnly"
+     class="alert alert-danger">
+</div>
+
+<input asp-for="Id"
+       type="hidden" />
+
+
+<div class="row g-4">
+
+    <!-- EMPLOYEE -->
+  @* =====================================================
+   EMPLOYEE - SEARCHABLE
+   ===================================================== *@
+
+<div class="col-md-6">
+
+    <label asp-for="EmployeeCode"
+           class="form-label fw-semibold">
+
+        Employee
+        <span class="text-danger">*</span>
+
+    </label>
+
+    <input type="text"
+           id="EmployeeSearch"
+           class="form-control"
+           placeholder="Type employee name or code..."
+           autocomplete="off" />
+
+    <select asp-for="EmployeeCode"
+            asp-items="Model.Employees"
+            id="EmployeeCode"
+            class="form-select mt-2"
+            size="6">
+    </select>
+
+    <span asp-validation-for="EmployeeCode"
+          class="text-danger small">
+    </span>
+
+    <div class="form-text">
+        Type employee name or employee code, then select the employee.
+    </div>
+
+</div>
+
+
+    <!-- LEAVE TYPE -->
+    <div class="col-md-6">
+
+        <label asp-for="LeaveTypeId"
+               class="form-label">
+        </label>
+
+        <select asp-for="LeaveTypeId"
+                asp-items="Model.LeaveTypes"
+                class="form-select"
+                id="LeaveTypeId">
+
+            <option value="">
+                -- Select Leave Type --
+            </option>
+
+        </select>
+
+        <span asp-validation-for="LeaveTypeId"
+              class="text-danger small">
+        </span>
+
+    </div>
+
+
+    <!-- START DATE -->
+    <div class="col-md-6">
+
+        <label asp-for="StartDate"
+               class="form-label">
+        </label>
+
+        <input asp-for="StartDate"
+               type="date"
+               class="form-control" />
+
+        <span asp-validation-for="StartDate"
+              class="text-danger small">
+        </span>
+
+    </div>
+
+
+    <!-- END DATE -->
+    <div class="col-md-6">
+
+        <label asp-for="EndDate"
+               class="form-label">
+        </label>
+
+        <input asp-for="EndDate"
+               type="date"
+               class="form-control" />
+
+        <span asp-validation-for="EndDate"
+              class="text-danger small">
+        </span>
+
+    </div>
+
+
+    <!-- ALTERNATIVE EMPLOYEE -->
+<div class="col-md-6">
+
+    <label asp-for="AlternativeEmployeeCode"
+           class="form-label">
+
+        Alternative Employee
+
+        <span id="alternativeRequired"
+              class="text-danger d-none">
+            *
+        </span>
+
+    </label>
+
+    @* SEARCH BOX *@
+    <input type="text"
+           id="AlternativeEmployeeSearch"
+           class="form-control"
+           placeholder="Search employee by name or code..."
+           autocomplete="off" />
+
+    @* ACTUAL EMPLOYEE SELECT *@
+    <select asp-for="AlternativeEmployeeCode"
+            asp-items="Model.Employees"
+            class="form-select mt-2"
+            id="AlternativeEmployeeCode"
+            size="6">
+
+        <option value="">
+            -- No Alternative Employee --
+        </option>
+
+    </select>
+
+    <span asp-validation-for="AlternativeEmployeeCode"
+          class="text-danger small">
+    </span>
+
+    <div id="alternativeHelp"
+         class="form-text">
+        Type employee name or employee code, then select the employee covering the duties during the leave.
+    </div>
+
+</div>
+
+    <!-- NOTES -->
+    <div class="col-12">
+
+        <label asp-for="Notes"
+               class="form-label">
+        </label>
+
+        <textarea asp-for="Notes"
+                  class="form-control"
+                  rows="4"
+                  placeholder="Enter notes..."></textarea>
+
+        <span asp-validation-for="Notes"
+              class="text-danger small">
+        </span>
+
+    </div>
+
+</div>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // =====================================================
+    // NORMAL EMPLOYEE SEARCH
+    // =====================================================
+
+    setupEmployeeSearch(
+        "EmployeeSearch",
+        "EmployeeCode",
+        false
+    );
+
+
+    // =====================================================
+    // ALTERNATIVE EMPLOYEE SEARCH
+    // =====================================================
+
+    setupEmployeeSearch(
+        "AlternativeEmployeeSearch",
+        "AlternativeEmployeeCode",
+        true
+    );
+
+
+    // =====================================================
+    // REUSABLE EMPLOYEE SEARCH FUNCTION
+    // =====================================================
+
+    function setupEmployeeSearch(searchId, selectId, allowEmpty) {
+
+        const searchBox =
+            document.getElementById(searchId);
+
+        const employeeSelect =
+            document.getElementById(selectId);
+
+        if (!searchBox || !employeeSelect) {
+            return;
+        }
+
+
+        // Save original employees
+        const employees =
+            Array.from(employeeSelect.options)
+                .map(function (option) {
+
+                    return {
+                        value: option.value,
+                        text: option.text,
+                        selected: option.selected
+                    };
+
+                });
+
+
+        // =====================================================
+        // FILTER
+        // =====================================================
+
+        function filterEmployees() {
+
+            const searchText =
+                searchBox.value
+                    .toLowerCase()
+                    .trim();
+
+            const currentValue =
+                employeeSelect.value;
+
+            employeeSelect.innerHTML = "";
+
+
+            // Alternative Employee can be empty
+            if (allowEmpty) {
+
+                const emptyOption =
+                    document.createElement("option");
+
+                emptyOption.value = "";
+
+                emptyOption.text =
+                    "-- No Alternative Employee --";
+
+                employeeSelect.appendChild(emptyOption);
+            }
+
+
+            employees.forEach(function (employee) {
+
+                // Skip original blank option
+                if (!employee.value) {
+                    return;
+                }
+
+                const matches =
+                    !searchText ||
+                    employee.text
+                        .toLowerCase()
+                        .includes(searchText);
+
+
+                if (matches) {
+
+                    const option =
+                        document.createElement("option");
+
+                    option.value =
+                        employee.value;
+
+                    option.text =
+                        employee.text;
+
+
+                    if (employee.value === currentValue) {
+
+                        option.selected = true;
+
+                    }
+
+
+                    employeeSelect.appendChild(option);
+
+                }
+
+            });
+
+        }
+
+
+        // =====================================================
+        // SEARCH WHILE TYPING
+        // =====================================================
+
+        searchBox.addEventListener(
+            "input",
+            filterEmployees
+        );
+
+
+        // =====================================================
+        // EMPLOYEE SELECTED
+        // =====================================================
+
+        employeeSelect.addEventListener(
+            "change",
+            function () {
+
+                const selectedOption =
+                    employeeSelect.options[
+                        employeeSelect.selectedIndex
+                    ];
+
+
+                if (
+                    selectedOption &&
+                    selectedOption.value !== ""
+                ) {
+
+                    searchBox.value =
+                        selectedOption.text;
+
+                }
+                else {
+
+                    searchBox.value = "";
+
+                }
+
+            }
+        );
+
+
+        // =====================================================
+        // EDIT MODE
+        // =====================================================
+
+        const selectedOption =
+            employeeSelect.options[
+                employeeSelect.selectedIndex
+            ];
+
+
+        if (
+            selectedOption &&
+            selectedOption.value !== ""
+        ) {
+
+            searchBox.value =
+                selectedOption.text;
+
+        }
+
+    }
+
+
+
+    // =========================================================
+    // ALTERNATIVE EMPLOYEE REQUIRED FOR ANNUAL LEAVE
+    // =========================================================
+
+    const leaveType =
+        document.getElementById("LeaveTypeId");
+
+    const alternativeEmployee =
+        document.getElementById("AlternativeEmployeeCode");
+
+    const alternativeRequired =
+        document.getElementById("alternativeRequired");
+
+    const alternativeHelp =
+        document.getElementById("alternativeHelp");
+
+
+    function updateAlternativeRequirement() {
+
+        if (!leaveType || !alternativeEmployee) {
+            return;
+        }
+
+
+        // Annual Leave = Leave Type ID 1
+        const isAnnual =
+            leaveType.value === "1";
+
+
+        if (isAnnual) {
+
+            // Make Alternative Employee mandatory
+            alternativeEmployee.required = true;
+
+
+            // Show *
+            if (alternativeRequired) {
+
+                alternativeRequired
+                    .classList
+                    .remove("d-none");
+
+            }
+
+
+            // Change help message
+            if (alternativeHelp) {
+
+                alternativeHelp.innerHTML =
+                    '<span class="text-danger fw-semibold">' +
+                    'Alternative Employee is required for Annual Leave.' +
+                    '</span>';
+
+            }
+
+        }
+        else {
+
+            // Not required
+            alternativeEmployee.required = false;
+
+
+            // Hide *
+            if (alternativeRequired) {
+
+                alternativeRequired
+                    .classList
+                    .add("d-none");
+
+            }
+
+
+            // Normal help
+            if (alternativeHelp) {
+
+                alternativeHelp.textContent =
+                    "Employee covering the duties during the leave.";
+
+            }
+
+        }
+
+    }
+
+
+    // Run when page opens
+    updateAlternativeRequirement();
+
+
+    // Run whenever Leave Type changes
+    if (leaveType) {
+
+        leaveType.addEventListener(
+            "change",
+            updateAlternativeRequirement
+        );
+
+    }
+
+});
+
+</script>

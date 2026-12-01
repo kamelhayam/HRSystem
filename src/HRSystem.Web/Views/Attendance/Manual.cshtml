@@ -1,0 +1,645 @@
+﻿@model HRSystem.Web.ViewModels.AttendanceViewModel
+
+@{
+    ViewData["Title"] = "Manual Attendance";
+}
+
+<div class="container-fluid">
+
+    @* =====================================================
+       PAGE HEADER
+       ===================================================== *@
+
+    <div class="d-flex justify-content-between align-items-start mb-4">
+
+        <div>
+            <h2 class="mb-1">
+                Manual Attendance
+            </h2>
+
+            <div class="text-muted">
+                Review manually recorded employee attendance transactions
+            </div>
+        </div>
+
+        <a asp-controller="Attendance"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Attendance
+
+        </a>
+
+    </div>
+
+
+
+    @* =====================================================
+       FILTER
+       ===================================================== *@
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+            <div class="d-flex align-items-center gap-2">
+
+                <i class="bi bi-funnel text-primary"></i>
+
+                <strong>
+                    Attendance Filters
+                </strong>
+
+            </div>
+        </div>
+        <div class="card-body">
+
+            <form method="get"
+                  asp-controller="Attendance"
+                  asp-action="Manual">
+
+                <div class="row g-3">
+
+                    @* FROM DATE *@
+
+                    <div class="col-lg-2 col-md-4">
+
+                        <label class="form-label">
+                            From Date
+                        </label>
+
+                        <input type="date"
+                               name="fromDate"
+                               value="@Model.FromDate.ToString("yyyy-MM-dd")"
+                               class="form-control" />
+
+                    </div>
+
+
+                    @* TO DATE *@
+
+                    <div class="col-lg-2 col-md-4">
+
+                        <label class="form-label">
+                            To Date
+                        </label>
+
+                        <input type="date"
+                               name="toDate"
+                               value="@Model.ToDate.ToString("yyyy-MM-dd")"
+                               class="form-control" />
+
+                    </div>
+
+
+                    @* DEPARTMENT *@
+
+                    <div class="col-lg-3 col-md-4">
+
+                        <label class="form-label">
+                            Department
+                        </label>
+
+                        <select name="departmentId"
+                                class="form-select">
+
+                            <option value="">
+                                All Departments
+                            </option>
+
+                            @foreach (var department
+                                                        in Model.Departments)
+                            {
+                                if (department.Value ==
+                                Model.DepartmentId?.ToString())
+                                {
+                                    <option value="@department.Value"
+                                            selected>
+                                        @department.Text
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@department.Value">
+                                        @department.Text
+                                    </option>
+                                }
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    @* EMPLOYEE *@
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <label class="form-label">
+                            Employee
+                        </label>
+
+                        <select name="employeeCode"
+                                class="form-select">
+
+                            <option value="">
+                                All Employees
+                            </option>
+
+                            @foreach (var employee
+                                                        in Model.Employees)
+                            {
+                                if (employee.Value ==
+                                Model.EmployeeCode?.ToString())
+                                {
+                                    <option value="@employee.Value"
+                                            selected>
+                                        @employee.Text
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@employee.Value">
+                                        @employee.Text
+                                    </option>
+                                }
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    @* BUTTONS *@
+
+                    <div class="col-lg-2 col-md-6
+                                d-flex align-items-end">
+
+                        <button type="submit"
+                                class="btn btn-primary me-2">
+
+                            Search
+
+                        </button>
+
+                        <a asp-controller="Attendance"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary">
+
+                            Clear
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    @* =====================================================
+       SUMMARY CARDS
+       ===================================================== *@
+
+    <div class="row mb-4">
+
+        <div class="col-md-4 mb-2">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <div class="text-muted">
+                        Records
+                    </div>
+
+                    <h3 class="mb-0">
+                        @Model.TotalRecords
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4 mb-2">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <div class="text-muted">
+                        Present
+                    </div>
+
+                    <h3 class="mb-0 text-success">
+
+                        @Model.Records.Count(
+                        x => x.Status == "Present")
+
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4 mb-2">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <div class="text-muted">
+                        Late
+                    </div>
+
+                    <h3 class="mb-0 text-warning">
+
+                        @Model.Records.Count(
+                                                x => x.LateMinutes > 0)
+
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    @* =====================================================
+       ATTENDANCE TABLE
+       ===================================================== *@
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white">
+
+            <strong>
+                Attendance Records
+            </strong>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table
+                              table-hover
+                              table-striped
+                              align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th>
+                                Employee Code
+                            </th>
+
+                            <th>
+                                Employee Name
+                            </th>
+
+                            <th>
+                                Department
+                            </th>
+
+                            <th>
+                                Date
+                            </th>
+
+                            <th>
+                                Check In
+                            </th>
+
+                            <th>
+                                Check Out
+                            </th>
+
+                            <th>
+                                Working Hours
+                            </th>
+
+                            <th>
+                                Late
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        @if (Model.Records.Count > 0)
+                        {
+                            foreach (var item
+                            in Model.Records)
+                            {
+                                <tr>
+
+                                    <td>
+                                        @item.EmployeeCode
+                                    </td>
+
+                                    <td>
+                                        @item.EmployeeName
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(
+                                                                        item.DepartmentName)
+                                                                        ? "-"
+                                                                        : item.DepartmentName)
+                            </td>
+
+                                    <td>
+
+
+                                        @(item.AttendanceDate.ToString("dd/MM/yyyy"))
+                                    </td>
+
+                                    <td>
+
+                                @if (!string.IsNullOrWhiteSpace(
+                                                                item.CheckIn))
+                                        {
+                                            <span class="badge bg-success">
+                                                @item.CheckIn
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                -
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td>
+
+                                        @if (!string.IsNullOrWhiteSpace(
+                                                                        item.CheckOut))
+                                        {
+                                            <span class="badge bg-danger">
+                                                @item.CheckOut
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                -
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td>
+                                        @item.WorkingHours
+                                    </td>
+
+                                    <td>
+
+                                        @if (item.LateMinutes > 0)
+                                        {
+                                            <span class="text-danger fw-bold">
+
+                                                @item.LateMinutes min
+
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-success">
+                                                On Time
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td>
+
+                                        @if (item.Status == "Present")
+                                        {
+                                            <span class="badge bg-success">
+
+                                                Present
+
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+
+                                                @item.Status
+
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+
+                                <td colspan="9"
+                                    class="text-center
+                                                   text-muted
+                                                   py-5">
+
+                                    No attendance records found.
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            @* =================================================
+               PAGINATION
+               ================================================= *@
+
+            @if (Model.TotalPages > 1)
+            {
+                <div class="d-flex
+                                    justify-content-between
+                                    align-items-center
+                                    mt-4">
+
+                    <div class="text-muted">
+
+                        Page
+
+                        <strong>
+                            @Model.Page
+                        </strong>
+
+                        of
+
+                        <strong>
+                            @Model.TotalPages
+                        </strong>
+
+                        |
+
+                        Total
+
+                        <strong>
+                            @Model.TotalRecords
+                        </strong>
+
+                        records
+
+                    </div>
+
+
+                    <nav>
+
+                        <ul class="pagination mb-0">
+
+
+                            @* PREVIOUS *@
+
+                            <li class="page-item
+                                        @(!Model.HasPreviousPage
+                                                                                                    ? "disabled"
+                                                                                                    : "")">
+
+                            @if (Model.HasPreviousPage)
+                                {
+                                    <a class="page-link"
+                                       href="@Url.Action(
+                                                                                                                          "Index",
+                                                                                                                          "Attendance",
+                                                                                                                          new
+                                                                                                                          {
+                                                                                                                              page =
+                                                                                                                                  Model.Page - 1,
+
+                                                                                                                              fromDate =
+                                                                                                                                  Model.FromDate.ToString(
+                                                                                                                                      "yyyy-MM-dd"),
+
+                                                                                                                              toDate =
+                                                                                                                                  Model.ToDate.ToString(
+                                                                                                                                      "yyyy-MM-dd"),
+
+                                                                                                                              employeeCode =
+                                                                                                                                  Model.EmployeeCode,
+
+                                                                                                                              departmentId =
+                                                                                                                                  Model.DepartmentId
+                                                                                                                          })">
+
+                                &laquo; Previous
+
+                                    </a>
+                                                        }
+                                else
+                                {
+                                    <span class="page-link">
+                                        &laquo; Previous
+                                    </span>
+                                }
+
+                        </li>
+
+
+                        @* CURRENT PAGE *@
+
+                        <li class="page-item active">
+
+                            <span class="page-link">
+
+                                @Model.Page
+
+                            </span>
+
+                        </li>
+
+
+                        @* NEXT *@
+
+                        <li class="page-item
+                                @(!Model.HasNextPage
+                                                                                            ? "disabled"
+                                                                                            : "")">
+
+                            @if (Model.HasNextPage)
+                                {
+                                    <a class="page-link"
+                                       href="@Url.Action(
+                                                                                                                          "Index",
+                                                                                                                          "Attendance",
+                                                                                                                          new
+                                                                                                                          {
+                                                                                                                              page =
+                                                                                                                                  Model.Page + 1,
+
+                                                                                                                              fromDate =
+                                                                                                                                  Model.FromDate.ToString(
+                                                                                                                                      "yyyy-MM-dd"),
+
+                                                                                                                              toDate =
+                                                                                                                                  Model.ToDate.ToString(
+                                                                                                                                      "yyyy-MM-dd"),
+
+                                                                                                                              employeeCode =
+                                                                                                                                  Model.EmployeeCode,
+
+                                                                                                                              departmentId =
+                                                                                                                                  Model.DepartmentId
+                                                                                                                          })">
+
+                                Next &raquo;
+
+                                    </a>
+                                                        }
+                                else
+                                {
+                                    <span class="page-link">
+                                        Next &raquo;
+                                    </span>
+                                }
+
+                            </li>
+
+                        </ul>
+
+                    </nav>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

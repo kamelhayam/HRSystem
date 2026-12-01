@@ -1,0 +1,56 @@
+﻿@model HRSystem.Web.ViewModels.MissionRequestViewModel
+
+@{
+    ViewData["Title"] = "Create Mission";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css"
+      rel="stylesheet" />
+
+<form asp-area="" asp-controller="Missions"
+      asp-action="Create"
+      method="post">
+
+    @Html.AntiForgeryToken()
+
+    <partial name="_MissionForm"
+             model="Model" />
+
+    <div class="mt-4 text-end">
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            Cancel
+        </a>
+
+        <button type="submit"
+                class="btn btn-success">
+
+            <i class="bi bi-check-circle me-1"></i>
+            Submit Mission
+
+        </button>
+
+    </div>
+
+</form>
+
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            $('#EmployeeCode').select2({
+                placeholder: '-- Search Employee --',
+                allowClear: true,
+                width: '100%'
+            });
+
+        });
+    </script>
+}

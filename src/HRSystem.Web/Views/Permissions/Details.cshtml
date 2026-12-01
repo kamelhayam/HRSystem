@@ -1,0 +1,193 @@
+﻿@model HRSystem.Web.ViewModels.Permissions.PermissionListViewModel
+
+@{
+    ViewData["Title"] = "Permission Details";
+}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold text-success mb-1">
+                Permission Details
+            </h2>
+
+            <p class="text-muted mb-0">
+                Request #@Model.ReqId
+            </p>
+        </div>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left"></i>
+            Back
+
+        </a>
+
+    </div>
+
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-success text-white py-3">
+
+            <h5 class="mb-0">
+                <i class="bi bi-info-circle"></i>
+                Request Information
+            </h5>
+
+        </div>
+
+
+        <div class="card-body p-4">
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <label class="text-muted small">
+                        Employee
+                    </label>
+
+                    <div class="fw-semibold">
+                        @Model.EmployeeName
+                    </div>
+                </div>
+
+
+                <div class="col-md-6">
+                    <label class="text-muted small">
+                        Permission Date
+                    </label>
+
+                    <div class="fw-semibold">
+                        @Model.StartDate
+                    </div>
+                </div>
+
+
+                <div class="col-md-6">
+                    <label class="text-muted small">
+                        From Time
+                    </label>
+
+                    <div class="fw-semibold">
+                        @Model.StartTime
+                    </div>
+                </div>
+
+
+                <div class="col-md-6">
+                    <label class="text-muted small">
+                        To Time
+                    </label>
+
+                    <div class="fw-semibold">
+                        @Model.EndTime
+                    </div>
+                </div>
+
+
+                <div class="col-md-6">
+                    <label class="text-muted small">
+                        Paid Permission
+                    </label>
+
+                    <div>
+                        @if (Model.Paied == true)
+                        {
+                            <span class="badge bg-success">
+                                Yes
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">
+                                No
+                            </span>
+                        }
+                    </div>
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <label class="text-muted small">
+                        Status
+                    </label>
+
+                    <div>
+
+                        @if (Model.StatusText == "Approved")
+                        {
+                            <span class="badge bg-success">
+                                <i class="bi bi-check-circle"></i>
+                                Approved
+                            </span>
+                        }
+                        else if (Model.StatusText == "Rejected")
+                        {
+                            <span class="badge bg-danger">
+                                <i class="bi bi-x-circle"></i>
+                                Rejected
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">
+                                <i class="bi bi-hourglass-split"></i>
+                                Pending
+                            </span>
+                        }
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-12">
+
+                    <hr />
+
+                    <label class="text-muted small">
+                        Reason
+                    </label>
+
+                    <div class="fw-semibold mt-1">
+                        @Model.Description
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-12">
+
+                    <label class="text-muted small">
+                        Comments
+                    </label>
+
+                    <div class="mt-1">
+
+                        @if (string.IsNullOrWhiteSpace(Model.Comments))
+                        {
+                            <span class="text-muted">
+                                No comments
+                            </span>
+                        }
+                        else
+                        {
+                            @Model.Comments
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

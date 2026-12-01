@@ -1,0 +1,1299 @@
+﻿@using System.Linq
+@model HRSystem.Web.Areas.Admin.Controllers.UserIndexViewModel
+
+@{
+    ViewData["Title"] = "User Management";
+
+    int startRecord = Model.TotalRecords == 0
+        ? 0
+        : ((Model.Page - 1) * Model.PageSize) + 1;
+
+    int endRecord = Math.Min(
+        Model.Page * Model.PageSize,
+        Model.TotalRecords);
+}
+
+<style>
+
+    .users-page {
+        --primary: #198754;
+        --primary-dark: #146c43;
+        --primary-darker: #0f5132;
+        --primary-light: #e8f5ee;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+    }
+
+    /* HEADER */
+
+    .users-page .page-header {
+        position: relative;
+        overflow: hidden;
+
+        padding: 28px;
+
+        color: #fff;
+
+        background:
+            linear-gradient(
+                135deg,
+                #198754 0%,
+                #0f5132 100%);
+
+        border-radius: 18px;
+
+        box-shadow:
+            0 10px 30px
+            rgba(25, 135, 84, .18);
+    }
+
+    .users-page .page-header::after {
+        content: "";
+
+        position: absolute;
+
+        width: 220px;
+        height: 220px;
+
+        right: -70px;
+        top: -100px;
+
+        background:
+            rgba(255,255,255,.08);
+
+        border-radius: 50%;
+    }
+
+    .users-page .header-content {
+        position: relative;
+        z-index: 2;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 20px;
+    }
+
+    .users-page .header-main {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .users-page .header-icon {
+        width: 54px;
+        height: 54px;
+
+        min-width: 54px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        background:
+            rgba(255,255,255,.15);
+
+        border:
+            1px solid
+            rgba(255,255,255,.20);
+
+        border-radius: 14px;
+
+        font-size: 24px;
+    }
+
+    .users-page .page-title {
+        margin: 0;
+
+        font-size: 27px;
+        font-weight: 700;
+    }
+
+    .users-page .page-subtitle {
+        margin-top: 5px;
+        margin-bottom: 0;
+
+        color:
+            rgba(255,255,255,.85);
+
+        font-size: 13.5px;
+    }
+
+    /* HEADER BUTTONS */
+
+    .users-page .header-actions {
+        display: flex;
+        gap: 9px;
+    }
+
+    .users-page .header-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        gap: 6px;
+
+        padding: 10px 15px;
+
+        border-radius: 10px;
+
+        font-size: 13px;
+        font-weight: 700;
+
+        text-decoration: none;
+
+        white-space: nowrap;
+    }
+
+    .users-page .dashboard-button {
+        color: #fff;
+
+        background:
+            rgba(255,255,255,.13);
+
+        border:
+            1px solid
+            rgba(255,255,255,.30);
+    }
+
+    .users-page .create-button {
+        color: var(--primary-dark);
+
+        background: white;
+
+        border: 1px solid white;
+    }
+
+    /* ALERT */
+
+    .users-page .custom-alert {
+        padding: 14px 16px;
+
+        display: flex;
+        align-items: center;
+
+        gap: 9px;
+
+        border-radius: 11px;
+
+        font-size: 13px;
+    }
+
+    .users-page .alert-success-custom {
+        color: #166534;
+
+        background: #f0fdf4;
+
+        border:
+            1px solid #bbf7d0;
+    }
+
+    .users-page .alert-danger-custom {
+        color: #991b1b;
+
+        background: #fef2f2;
+
+        border:
+            1px solid #fecaca;
+    }
+
+    /* FILTER */
+
+    .users-page .filter-panel {
+        padding: 20px;
+
+        background: #fff;
+
+        border:
+            1px solid var(--border);
+
+        border-radius: 15px;
+    }
+
+    .users-page .filter-title {
+        margin-bottom: 15px;
+
+        color: var(--text);
+
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .users-page .form-label {
+        color: #475569;
+
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .users-page .form-control,
+    .users-page .form-select {
+        min-height: 43px;
+
+        border:
+            1px solid #dbe1e8;
+
+        border-radius: 9px;
+
+        font-size: 13px;
+    }
+
+    .users-page .form-control:focus,
+    .users-page .form-select:focus {
+        border-color: #7bc79c;
+
+        box-shadow:
+            0 0 0 .2rem
+            rgba(25,135,84,.12);
+    }
+
+    .users-page .filter-button {
+        min-height: 43px;
+
+        width: 100%;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        gap: 6px;
+
+        color: white;
+
+        background: var(--primary);
+
+        border:
+            1px solid var(--primary);
+
+        border-radius: 9px;
+
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .users-page .reset-button {
+        min-height: 43px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        color: #475569;
+
+        background: white;
+
+        border:
+            1px solid #dbe1e8;
+
+        border-radius: 9px;
+
+        font-size: 13px;
+        font-weight: 600;
+
+        text-decoration: none;
+    }
+
+    /* LIST PANEL */
+
+    .users-page .users-panel {
+        overflow: hidden;
+
+        background: white;
+
+        border:
+            1px solid var(--border);
+
+        border-radius: 15px;
+    }
+
+    .users-page .panel-header {
+        padding: 18px 20px;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        border-bottom:
+            1px solid var(--border);
+    }
+
+    .users-page .panel-title {
+        color: var(--text);
+
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .users-page .panel-subtitle {
+        margin-top: 2px;
+
+        color: var(--muted);
+
+        font-size: 12px;
+    }
+
+    .users-page .record-badge {
+        padding: 6px 10px;
+
+        color: var(--primary-dark);
+
+        background:
+            var(--primary-light);
+
+        border-radius: 20px;
+
+        font-size: 11.5px;
+        font-weight: 700;
+    }
+
+    /* TABLE */
+
+    .users-page table {
+        min-width: 1000px;
+        margin-bottom: 0;
+    }
+
+    .users-page table th {
+        padding: 13px 15px;
+
+        color: #64748b;
+
+        background: #f8fafc;
+
+        border-bottom:
+            1px solid var(--border);
+
+        font-size: 11px;
+        font-weight: 700;
+
+        text-transform: uppercase;
+    }
+
+    .users-page table td {
+        padding: 14px 15px;
+
+        vertical-align: middle;
+
+        border-color: #f1f5f9;
+
+        font-size: 13px;
+    }
+
+    .users-page table tbody tr:hover {
+        background: #fbfdfc;
+    }
+
+    /* EMPLOYEE */
+
+    .users-page .employee-cell {
+        display: flex;
+        align-items: center;
+
+        gap: 10px;
+    }
+
+    .users-page .avatar {
+        width: 39px;
+        height: 39px;
+
+        min-width: 39px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        color: var(--primary);
+
+        background:
+            var(--primary-light);
+
+        border-radius: 10px;
+
+        font-weight: 700;
+    }
+
+    .users-page .employee-name {
+        color: var(--text);
+
+        font-weight: 700;
+    }
+
+    .users-page .employee-email {
+        margin-top: 2px;
+
+        color: var(--muted);
+
+        font-size: 11.5px;
+    }
+
+    /* BADGES */
+
+    .users-page .badge-custom {
+        display: inline-flex;
+        align-items: center;
+
+        padding: 6px 10px;
+
+        border-radius: 20px;
+
+        font-size: 11.5px;
+        font-weight: 700;
+    }
+
+    .users-page .role-super {
+        color: #991b1b;
+        background: #fee2e2;
+    }
+
+    .users-page .role-admin {
+        color: #166534;
+        background: #dcfce7;
+    }
+
+    .users-page .role-manager {
+        color: #92400e;
+        background: #fef3c7;
+    }
+
+    .users-page .role-employee {
+        color: #1e40af;
+        background: #dbeafe;
+    }
+
+    .users-page .role-other {
+        color: #475569;
+        background: #f1f5f9;
+    }
+
+    .users-page .status-active {
+        color: #166534;
+        background: #dcfce7;
+    }
+
+    .users-page .status-inactive {
+        color: #991b1b;
+        background: #fee2e2;
+    }
+
+    /* ACTION */
+
+    .users-page .actions {
+        display: flex;
+        justify-content: flex-end;
+
+        gap: 6px;
+    }
+
+    .users-page .action-button {
+        width: 35px;
+        height: 35px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 8px;
+
+        text-decoration: none;
+    }
+
+    .users-page .edit-button {
+        color: var(--primary);
+
+        background:
+            var(--primary-light);
+
+        border:
+            1px solid #cfe9da;
+    }
+
+    .users-page .status-button {
+        color: #b45309;
+
+        background: #fff7ed;
+
+        border:
+            1px solid #fed7aa;
+    }
+
+    .users-page .status-button.activate {
+        color: #166534;
+
+        background: #f0fdf4;
+
+        border:
+            1px solid #bbf7d0;
+    }
+
+    /* PAGINATION */
+
+    .users-page .pagination-panel {
+        padding: 15px 20px;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        border-top:
+            1px solid var(--border);
+    }
+
+    .users-page .pagination-info {
+        color: var(--muted);
+
+        font-size: 12px;
+    }
+
+    .users-page .pagination {
+        margin: 0;
+        gap: 4px;
+    }
+
+    .users-page .page-link {
+        min-width: 35px;
+        height: 35px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        color: #475569;
+
+        border:
+            1px solid #dbe1e8;
+
+        border-radius: 7px !important;
+
+        font-size: 12px;
+    }
+
+    .users-page
+    .page-item.active
+    .page-link {
+        color: white;
+
+        background: var(--primary);
+
+        border-color:
+            var(--primary);
+    }
+
+    /* EMPTY */
+
+    .users-page .empty-state {
+        padding: 50px 20px;
+
+        text-align: center;
+    }
+
+    .users-page .empty-icon {
+        width: 60px;
+        height: 60px;
+
+        margin:
+            0 auto 14px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        color: var(--primary);
+
+        background:
+            var(--primary-light);
+
+        border-radius: 50%;
+
+        font-size: 25px;
+    }
+
+    /* RESPONSIVE */
+
+    @@media(max-width:767.98px) {
+
+        .users-page {
+            padding-left:
+                7px !important;
+
+            padding-right:
+                7px !important;
+        }
+
+        .users-page .page-header {
+            padding: 19px;
+
+            border-radius: 14px;
+        }
+
+        .users-page .header-content {
+            display: block;
+        }
+
+        .users-page .header-main {
+            align-items: flex-start;
+        }
+
+        .users-page .header-icon {
+            width: 45px;
+            height: 45px;
+
+            min-width: 45px;
+
+            font-size: 19px;
+        }
+
+        .users-page .page-title {
+            font-size: 20px;
+        }
+
+        .users-page .header-actions {
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr;
+
+            margin-top: 16px;
+        }
+
+        .users-page .filter-panel {
+            padding: 15px;
+        }
+
+        .users-page .panel-header {
+            padding: 15px;
+        }
+
+        .users-page .pagination-panel {
+            flex-direction: column;
+
+            gap: 12px;
+        }
+
+        .users-page .pagination {
+            flex-wrap: wrap;
+
+            justify-content: center;
+        }
+    }
+
+    @@media(max-width:575.98px) {
+
+        .users-page .header-main {
+            display: block;
+        }
+
+        .users-page .header-icon {
+            margin-bottom: 10px;
+        }
+
+        .users-page .header-actions {
+            grid-template-columns: 1fr;
+        }
+    }
+
+
+
+    .users-page .page-header::before,
+.users-page .page-header::after {
+    pointer-events: none;
+}
+
+.users-page .header-content,
+.users-page .header-actions,
+.users-page .header-button {
+    position: relative;
+}
+
+.users-page .header-content {
+    z-index: 10;
+}
+
+.users-page .header-actions {
+    z-index: 20;
+}
+
+.users-page .header-button {
+    z-index: 21;
+    pointer-events: auto;
+    cursor: pointer;
+}
+</style>
+
+
+<div class="container-fluid py-4 users-page">
+
+
+    @* HEADER *@
+    <div class="page-header mb-4">
+
+    <div class="header-content">
+
+        <div class="header-main">
+
+            <div class="header-icon">
+                <i class="bi bi-people"></i>
+            </div>
+
+            <div>
+
+                <h1 class="page-title">
+                    User Management
+                </h1>
+
+                <p class="page-subtitle">
+                    Manage HR system users, employee connections,
+                    roles and account access.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="header-actions">
+
+         @*    <a asp-area="Admin"
+               asp-controller="Dashboard"
+               asp-action="Index"
+               class="header-button dashboard-button">
+
+                <i class="bi bi-grid"></i>
+                <span>Dashboard</span>
+
+            </a> *@
+            <a href="@Url.Action("Index", "Users", new { area = "Admin" })"
+   class="header-button create-button">
+
+    <i class="bi bi-person-plus-fill"></i>
+    <span>Dashboard</span>
+
+</a>
+
+<a href="@Url.Action("Create", "Users", new { area = "Admin" })"
+   class="header-button create-button">
+
+    <i class="bi bi-person-plus-fill"></i>
+    <span>Create User</span>
+
+</a>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+    @* MESSAGES *@
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="custom-alert alert-success-custom mb-3">
+
+            <i class="bi bi-check-circle-fill"></i>
+
+            @TempData["SuccessMessage"]
+
+        </div>
+    }
+
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="custom-alert alert-danger-custom mb-3">
+
+            <i class="bi bi-exclamation-circle-fill"></i>
+
+            @TempData["ErrorMessage"]
+
+        </div>
+    }
+
+
+    @* FILTER *@
+
+    <div class="filter-panel mb-4">
+
+        <div class="filter-title">
+
+            <i class="bi bi-search me-1"></i>
+
+            Search Users
+
+        </div>
+
+
+        <form asp-area="Admin"
+              asp-controller="Users"
+              asp-action="Index"
+              method="get">
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-12 col-lg-5">
+
+                    <label class="form-label">
+                        Search
+                    </label>
+
+                    <input type="text"
+                           name="search"
+                           value="@Model.Search"
+                           class="form-control"
+                           placeholder="Employee, username, email or employee code..." />
+
+                </div>
+
+
+                <div class="col-12 col-sm-6 col-lg-3">
+
+                    <label class="form-label">
+                        Role
+                    </label>
+
+
+                    <select name="role"
+                            class="form-select">
+
+                        <option value="">
+                            All Roles
+                        </option>
+
+                        @foreach (
+                            var role
+                            in Model.AvailableRoles)
+                        {
+                            if (string.Equals(
+                                Model.SelectedRole,
+                                role,
+                                StringComparison.OrdinalIgnoreCase))
+                            {
+                                <option value="@role"
+                                        selected>
+                                    @role
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="@role">
+                                    @role
+                                </option>
+                            }
+                        }
+
+                    </select>
+
+                </div>
+
+
+                <div class="col-12 col-sm-6 col-lg-2">
+
+                    <label class="form-label">
+                        Rows
+                    </label>
+
+                    <select name="pageSize"
+                            class="form-select">
+
+                        <option value="10"
+                                selected="@(Model.PageSize == 10)">
+                            10
+                        </option>
+
+                        <option value="20"
+                                selected="@(Model.PageSize == 20)">
+                            20
+                        </option>
+
+                        <option value="50"
+                                selected="@(Model.PageSize == 50)">
+                            50
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="col-12 col-lg-2">
+
+                    <div class="d-grid gap-2">
+
+                        <button type="submit"
+                                class="filter-button">
+
+                            <i class="bi bi-search"></i>
+                            Search
+
+                        </button>
+
+
+                        <a asp-action="Index"
+                           class="reset-button">
+
+                            Reset
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    @* USERS *@
+
+    <div class="users-panel">
+
+        <div class="panel-header">
+
+            <div>
+
+                <div class="panel-title">
+                    Application Users
+                </div>
+
+                <div class="panel-subtitle">
+                    Users linked with your existing employee records
+                </div>
+
+            </div>
+
+
+            <span class="record-badge">
+
+                @Model.TotalRecords
+                User@(Model.TotalRecords == 1 ? "" : "s")
+
+            </span>
+
+        </div>
+
+
+        @if (Model.Users.Any())
+        {
+
+            <div class="table-responsive">
+
+                <table class="table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Employee</th>
+                            <th>Employee Code</th>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th class="text-end">
+                                Actions
+                            </th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        @foreach (
+                            var user
+                            in Model.Users)
+                        {
+                            string initial =
+                                !string.IsNullOrWhiteSpace(
+                                    user.EmployeeName)
+                                ? user.EmployeeName
+                                    .Substring(0, 1)
+                                    .ToUpper()
+                                : "U";
+
+                            string roleClass =
+                                user.Role switch
+                                {
+                                    "SuperAdmin" =>
+                                        "role-super",
+
+                                    "Admin" =>
+                                        "role-admin",
+
+                                    "Manager" =>
+                                        "role-manager",
+
+                                    "Employee" =>
+                                        "role-employee",
+
+                                    _ =>
+                                        "role-other"
+                                };
+
+
+                            <tr>
+
+                                <td>
+
+                                    <div class="employee-cell">
+
+                                        <div class="avatar">
+                                            @initial
+                                        </div>
+
+                                        <div>
+
+                                            <div class="employee-name">
+
+                                                @if (!string.IsNullOrWhiteSpace(
+                                                    user.EmployeeName))
+                                                {
+                                                    @user.EmployeeName
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">
+                                                        Not linked
+                                                    </span>
+                                                }
+
+                                            </div>
+
+                                            <div class="employee-email">
+                                                @user.Email
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+
+                                <td>
+
+                                    @if (user.EmployeeCode.HasValue)
+                                    {
+                                        <strong class="text-success">
+                                            @user.EmployeeCode
+                                        </strong>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            -
+                                        </span>
+                                    }
+
+                                </td>
+
+
+                                <td>
+                                    @user.UserName
+                                </td>
+
+
+                                <td>
+
+                                    <span class="badge-custom @roleClass">
+                                        @user.Role
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    @if (user.IsActive)
+                                    {
+                                        <span class="badge-custom status-active">
+                                            Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-custom status-inactive">
+                                            Inactive
+                                        </span>
+                                    }
+
+                                </td>
+
+
+                                <td>
+
+                                    <div class="actions">
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@user.Id"
+                                           class="action-button edit-button"
+                                           title="Edit">
+
+                                            <i class="bi bi-pencil-square"></i>
+
+                                        </a>
+
+
+                                        <form asp-action="ToggleStatus"
+                                              asp-route-id="@user.Id"
+                                              method="post">
+
+                                            @Html.AntiForgeryToken()
+
+
+                                            @if (user.IsActive)
+                                            {
+                                                <button type="submit"
+                                                        class="action-button status-button"
+                                                        title="Deactivate"
+                                                        onclick="return confirm('Deactivate this user?');">
+
+                                                    <i class="bi bi-person-x"></i>
+
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit"
+                                                        class="action-button status-button activate"
+                                                        title="Activate"
+                                                        onclick="return confirm('Activate this user?');">
+
+                                                    <i class="bi bi-person-check"></i>
+
+                                                </button>
+                                            }
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            @* PAGINATION *@
+
+            <div class="pagination-panel">
+
+                <div class="pagination-info">
+
+                    Showing
+                    @startRecord -
+                    @endRecord
+                    of
+                    @Model.TotalRecords
+
+                </div>
+
+
+                @if (Model.TotalPages > 1)
+                {
+                    <nav>
+
+                        <ul class="pagination">
+
+                            <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-search="@Model.Search"
+                                   asp-route-role="@Model.SelectedRole"
+                                   asp-route-pageSize="@Model.PageSize"
+                                   asp-route-page="@(Model.Page - 1)">
+
+                                    <i class="bi bi-chevron-left"></i>
+
+                                </a>
+
+                            </li>
+
+
+                            @for (
+                                int p = 1;
+                                p <= Model.TotalPages;
+                                p++)
+                            {
+                                <li class="page-item @(p == Model.Page ? "active" : "")">
+
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-search="@Model.Search"
+                                       asp-route-role="@Model.SelectedRole"
+                                       asp-route-pageSize="@Model.PageSize"
+                                       asp-route-page="@p">
+
+                                        @p
+
+                                    </a>
+
+                                </li>
+                            }
+
+
+                            <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-search="@Model.Search"
+                                   asp-route-role="@Model.SelectedRole"
+                                   asp-route-pageSize="@Model.PageSize"
+                                   asp-route-page="@(Model.Page + 1)">
+
+                                    <i class="bi bi-chevron-right"></i>
+
+                                </a>
+
+                            </li>
+
+                        </ul>
+
+                    </nav>
+                }
+
+            </div>
+        }
+        else
+        {
+
+            <div class="empty-state">
+
+                <div class="empty-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+
+                <h5>
+                    No users found
+                </h5>
+
+                <p class="text-muted">
+                    No user accounts match your current search.
+                </p>
+
+
+                <a asp-action="Create"
+                   class="btn btn-success">
+
+                    <i class="bi bi-person-plus me-1"></i>
+
+                    Create User
+
+                </a>
+
+            </div>
+        }
+
+    </div>
+
+</div>

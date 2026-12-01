@@ -1,0 +1,981 @@
+﻿@model IEnumerable<HRSystem.Web.Areas.Admin.Controllers.RoleViewModel>
+
+@{
+    ViewData["Title"] = "Role Management";
+}
+
+<style>
+    /* =========================================================
+       ROLE MANAGEMENT PAGE
+       Scoped styles to avoid changing other HR pages
+       ========================================================= */
+
+    .roles-page {
+        --role-primary: #198754;
+        --role-primary-dark: #146c43;
+        --role-primary-darker: #0f5132;
+        --role-primary-light: #e8f5ee;
+        --role-text: #1f2937;
+        --role-muted: #6b7280;
+        --role-border: #e5e7eb;
+        --role-background: #f8faf9;
+    }
+
+    /* =========================================================
+       PAGE HEADER
+       ========================================================= */
+
+    .roles-page .page-header {
+        position: relative;
+        overflow: hidden;
+
+        padding: 28px;
+
+        color: #fff;
+        background: linear-gradient(
+            135deg,
+            var(--role-primary) 0%,
+            var(--role-primary-darker) 100%
+        );
+
+        border-radius: 18px;
+
+        box-shadow: 0 10px 30px rgba(25, 135, 84, .18);
+    }
+
+    .roles-page .page-header::before {
+        content: "";
+        position: absolute;
+
+        width: 170px;
+        height: 170px;
+
+        right: 80px;
+        bottom: -120px;
+
+        background: rgba(255, 255, 255, .05);
+        border-radius: 50%;
+    }
+
+    .roles-page .page-header::after {
+        content: "";
+        position: absolute;
+
+        width: 210px;
+        height: 210px;
+
+        right: -70px;
+        top: -100px;
+
+        background: rgba(255, 255, 255, .08);
+        border-radius: 50%;
+    }
+
+    .roles-page .page-header-content {
+        position: relative;
+        z-index: 2;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    .roles-page .header-icon {
+        width: 54px;
+        height: 54px;
+        min-width: 54px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        color: #fff;
+        background: rgba(255, 255, 255, .15);
+
+        border: 1px solid rgba(255, 255, 255, .20);
+        border-radius: 14px;
+
+        font-size: 24px;
+    }
+
+    .roles-page .page-title {
+        margin: 0 0 5px;
+
+        font-size: 27px;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .roles-page .page-subtitle {
+        max-width: 720px;
+        margin: 0;
+
+        color: rgba(255, 255, 255, .85);
+
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .roles-page .back-dashboard-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+
+        padding: 10px 15px;
+
+        color: var(--role-primary-darker);
+        background: #fff;
+
+        border: 1px solid rgba(255, 255, 255, .4);
+        border-radius: 10px;
+
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+
+        transition:
+            transform .2s ease,
+            box-shadow .2s ease,
+            background-color .2s ease;
+    }
+
+    .roles-page .back-dashboard-button:hover {
+        color: var(--role-primary-darker);
+        background: #f3fff8;
+
+        transform: translateY(-1px);
+
+        box-shadow: 0 7px 16px rgba(0, 0, 0, .12);
+    }
+
+    /* =========================================================
+       SUMMARY CARDS
+       ========================================================= */
+
+    .roles-page .summary-card {
+        height: 100%;
+
+        padding: 20px;
+
+        background: #fff;
+        border: 1px solid var(--role-border);
+        border-radius: 15px;
+
+        display: flex;
+        align-items: center;
+        gap: 15px;
+
+        box-shadow: 0 4px 15px rgba(15, 23, 42, .04);
+    }
+
+    .roles-page .summary-icon {
+        width: 47px;
+        height: 47px;
+        min-width: 47px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        color: var(--role-primary);
+        background: var(--role-primary-light);
+
+        border-radius: 12px;
+
+        font-size: 21px;
+    }
+
+    .roles-page .summary-number {
+        color: var(--role-text);
+
+        font-size: 24px;
+        font-weight: 750;
+        line-height: 1.1;
+    }
+
+    .roles-page .summary-label {
+        margin-top: 3px;
+
+        color: var(--role-muted);
+
+        font-size: 12.5px;
+    }
+
+    /* =========================================================
+       SECTION HEADING
+       ========================================================= */
+
+    .roles-page .section-title {
+        color: var(--role-text);
+
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .roles-page .section-description {
+        margin-top: 3px;
+
+        color: var(--role-muted);
+
+        font-size: 13px;
+    }
+
+    /* =========================================================
+       ROLE CARDS
+       ========================================================= */
+
+    .roles-page .role-card {
+        position: relative;
+
+        height: 100%;
+        overflow: hidden;
+
+        padding: 22px;
+
+        background: #fff;
+        border: 1px solid var(--role-border);
+        border-radius: 16px;
+
+        display: flex;
+        flex-direction: column;
+
+        transition:
+            transform .2s ease,
+            box-shadow .2s ease,
+            border-color .2s ease;
+    }
+
+    .roles-page .role-card::before {
+        content: "";
+        position: absolute;
+
+        top: 0;
+        left: 0;
+
+        width: 100%;
+        height: 4px;
+
+        background: var(--role-primary);
+    }
+
+    .roles-page .role-card:hover {
+        transform: translateY(-4px);
+
+        border-color: #b7dfc9;
+
+        box-shadow: 0 12px 30px rgba(15, 23, 42, .08);
+    }
+
+    .roles-page .role-card-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+
+        margin-bottom: 18px;
+    }
+
+    .roles-page .role-icon {
+        width: 50px;
+        height: 50px;
+        min-width: 50px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        color: var(--role-primary);
+        background: var(--role-primary-light);
+
+        border-radius: 13px;
+
+        font-size: 22px;
+    }
+
+    .roles-page .role-name {
+        margin-bottom: 2px;
+
+        color: var(--role-text);
+
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    .roles-page .role-system-name {
+        color: var(--role-muted);
+
+        font-size: 12px;
+    }
+
+    .roles-page .role-description {
+        flex-grow: 1;
+
+        margin-bottom: 18px;
+
+        color: var(--role-muted);
+
+        font-size: 13.5px;
+        line-height: 1.65;
+    }
+
+    /* =========================================================
+       ROLE BADGES
+       ========================================================= */
+
+    .roles-page .role-badge {
+        display: inline-flex;
+        align-items: center;
+
+        padding: 6px 10px;
+
+        border-radius: 20px;
+
+        font-size: 11.5px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .roles-page .badge-danger {
+        color: #991b1b;
+        background: #fee2e2;
+    }
+
+    .roles-page .badge-success {
+        color: #166534;
+        background: #dcfce7;
+    }
+
+    .roles-page .badge-warning {
+        color: #92400e;
+        background: #fef3c7;
+    }
+
+    .roles-page .badge-secondary {
+        color: #374151;
+        background: #f3f4f6;
+    }
+
+    .roles-page .badge-default {
+        color: #0f5132;
+        background: #e8f5ee;
+    }
+
+    /* =========================================================
+       ROLE CARD FOOTER
+       ========================================================= */
+
+    .roles-page .role-card-footer {
+        padding-top: 16px;
+
+        border-top: 1px solid #f1f5f9;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .roles-page .access-label {
+        color: var(--role-muted);
+
+        font-size: 12px;
+    }
+
+    .roles-page .access-value {
+        margin-top: 2px;
+
+        color: var(--role-text);
+
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .roles-page .details-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+
+        padding: 9px 12px;
+
+        color: var(--role-primary);
+        background: var(--role-primary-light);
+
+        border-radius: 9px;
+
+        font-size: 12.5px;
+        font-weight: 700;
+        text-decoration: none;
+
+        transition:
+            color .2s ease,
+            background-color .2s ease;
+    }
+
+    .roles-page .details-link:hover {
+        color: #fff;
+        background: var(--role-primary);
+    }
+
+    /* =========================================================
+       INFORMATION PANEL
+       ========================================================= */
+
+    .roles-page .information-panel {
+        padding: 18px 20px;
+
+        color: #28523b;
+        background: #f0f9f4;
+
+        border: 1px solid #ccebd9;
+        border-radius: 14px;
+
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+    }
+
+    .roles-page .information-icon {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        color: var(--role-primary);
+        background: #fff;
+
+        border-radius: 10px;
+
+        font-size: 18px;
+    }
+
+    .roles-page .information-title {
+        margin-bottom: 3px;
+
+        color: var(--role-primary-darker);
+
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .roles-page .information-text {
+        margin: 0;
+
+        color: #4b6b59;
+
+        font-size: 12.5px;
+        line-height: 1.6;
+    }
+
+    /* =========================================================
+       EMPTY STATE
+       ========================================================= */
+
+    .roles-page .empty-state {
+        padding: 45px 20px;
+
+        text-align: center;
+
+        background: #fff;
+        border: 1px dashed #cbd5e1;
+        border-radius: 16px;
+    }
+
+    .roles-page .empty-state-icon {
+        width: 64px;
+        height: 64px;
+
+        margin: 0 auto 15px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        color: var(--role-primary);
+        background: var(--role-primary-light);
+
+        border-radius: 50%;
+
+        font-size: 26px;
+    }
+
+    .roles-page .empty-state-title {
+        color: var(--role-text);
+
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    .roles-page .empty-state-text {
+        margin: 5px 0 0;
+
+        color: var(--role-muted);
+
+        font-size: 13px;
+    }
+
+    /* =========================================================
+       TABLET
+       ========================================================= */
+
+    @@media (max-width: 991.98px) {
+        .roles-page {
+            padding-right: 10px !important;
+            padding-left: 10px !important;
+        }
+
+        .roles-page .page-header {
+            padding: 24px;
+        }
+
+        .roles-page .page-title {
+            font-size: 24px;
+        }
+    }
+
+    /* =========================================================
+       MOBILE
+       ========================================================= */
+
+    @@media (max-width: 767.98px) {
+        .roles-page {
+            padding-top: 15px !important;
+            padding-right: 8px !important;
+            padding-left: 8px !important;
+        }
+
+        .roles-page .page-header {
+            padding: 20px;
+            border-radius: 14px;
+        }
+
+        .roles-page .page-header-content {
+            display: block;
+        }
+
+        .roles-page .page-header-main {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+        }
+
+        .roles-page .page-title {
+            font-size: 21px;
+        }
+
+        .roles-page .page-subtitle {
+            font-size: 12.5px;
+        }
+
+        .roles-page .header-icon {
+            width: 45px;
+            height: 45px;
+            min-width: 45px;
+
+            font-size: 20px;
+        }
+
+        .roles-page .back-dashboard-button {
+            width: 100%;
+
+            margin-top: 17px;
+            padding: 11px 14px;
+        }
+
+        .roles-page .summary-card {
+            padding: 16px;
+        }
+
+        .roles-page .role-card {
+            padding: 18px;
+            border-radius: 14px;
+        }
+
+        .roles-page .role-card:hover {
+            transform: none;
+        }
+
+        .roles-page .details-link {
+            padding: 10px 12px;
+        }
+    }
+
+    /* =========================================================
+       SMALL MOBILE
+       ========================================================= */
+
+    @@media (max-width: 575.98px) {
+        .roles-page {
+            padding-right: 5px !important;
+            padding-left: 5px !important;
+        }
+
+        .roles-page .page-header {
+            padding: 17px;
+        }
+
+        .roles-page .page-title {
+            font-size: 19px;
+        }
+
+        .roles-page .page-header-main {
+            display: block;
+        }
+
+        .roles-page .header-icon {
+            margin-bottom: 12px;
+        }
+
+        .roles-page .role-card {
+            padding: 16px;
+        }
+
+        .roles-page .role-card-footer {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .roles-page .details-link {
+            width: 100%;
+        }
+
+        .roles-page .information-panel {
+            padding: 15px;
+        }
+    }
+</style>
+
+
+<div class="container-fluid py-4 roles-page">
+
+    @* =========================================================
+       PAGE HEADER
+       ========================================================= *@
+
+    <div class="page-header mb-4">
+
+        <div class="page-header-content">
+
+            <div class="page-header-main">
+
+                <div class="header-icon">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+
+                <div>
+
+                    <h1 class="page-title">
+                        Role Management
+                    </h1>
+
+                    <p class="page-subtitle">
+                        Review the security roles used to control access
+                        throughout the HR Management System.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <a asp-area="Admin"
+               asp-controller="Dashboard"
+               asp-action="Index"
+               class="back-dashboard-button">
+
+                <i class="bi bi-grid"></i>
+
+                <span>Admin Dashboard</span>
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    @* =========================================================
+       ROLE SUMMARY
+       ========================================================= *@
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-sm-6 col-lg-4">
+
+            <div class="summary-card">
+
+                <div class="summary-icon">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+
+                <div>
+
+                    <div class="summary-number">
+                        @(Model?.Count() ?? 0)
+                    </div>
+
+                    <div class="summary-label">
+                        System Roles
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-12 col-sm-6 col-lg-4">
+
+            <div class="summary-card">
+
+                <div class="summary-icon">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+
+                <div>
+
+                    <div class="summary-number">
+                        4
+                    </div>
+
+                    <div class="summary-label">
+                        Access Levels
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-12 col-sm-6 col-lg-4">
+
+            <div class="summary-card">
+
+                <div class="summary-icon">
+                    <i class="bi bi-lock"></i>
+                </div>
+
+                <div>
+
+                    <div class="summary-number">
+                        Active
+                    </div>
+
+                    <div class="summary-label">
+                        Role-Based Security
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    @* =========================================================
+       SECTION HEADING
+       ========================================================= *@
+
+    <div class="mb-3">
+
+        <div class="section-title">
+            Available Roles
+        </div>
+
+        <div class="section-description">
+            The following roles define the available access levels
+            in the HR application.
+        </div>
+
+    </div>
+
+
+    @* =========================================================
+       ROLE CARDS
+       ========================================================= *@
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-3 g-lg-4">
+
+            @foreach (var role in Model)
+            {
+                string iconClass;
+                string badgeClass;
+
+                switch (role.Name)
+                {
+                    case "SuperAdmin":
+                        iconClass = "bi-shield-fill-check";
+                        break;
+
+                    case "Admin":
+                        iconClass = "bi-person-gear";
+                        break;
+
+                    case "Manager":
+                        iconClass = "bi-person-check";
+                        break;
+
+                    case "Employee":
+                        iconClass = "bi-person";
+                        break;
+
+                    default:
+                        iconClass = "bi-person-badge";
+                        break;
+                }
+
+                switch (role.Color)
+                {
+                    case "danger":
+                        badgeClass = "badge-danger";
+                        break;
+
+                    case "success":
+                        badgeClass = "badge-success";
+                        break;
+
+                    case "warning":
+                        badgeClass = "badge-warning";
+                        break;
+
+                    case "secondary":
+                        badgeClass = "badge-secondary";
+                        break;
+
+                    default:
+                        badgeClass = "badge-default";
+                        break;
+                }
+
+                <div class="col-12 col-sm-6 col-xl-3">
+
+                    <div class="role-card">
+
+                        <div class="role-card-header">
+
+                            <div class="d-flex align-items-center gap-3">
+
+                                <div class="role-icon">
+                                    <i class="bi @iconClass"></i>
+                                </div>
+
+                                <div>
+
+                                    <div class="role-name">
+                                        @role.DisplayName
+                                    </div>
+
+                                    <div class="role-system-name">
+                                        System role: @role.Name
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <span class="role-badge @badgeClass">
+                                @role.Name
+                            </span>
+
+                        </div>
+
+
+                        <div class="role-description">
+                            @role.Description
+                        </div>
+
+
+                        <div class="role-card-footer">
+
+                            <div>
+
+                                <div class="access-label">
+                                    Access level
+                                </div>
+
+                                <div class="access-value">
+                                    @role.AccessLevel
+                                </div>
+
+                            </div>
+
+                            <a asp-area="Admin"
+                               asp-controller="Roles"
+                               asp-action="Details"
+                               asp-route-name="@role.Name"
+                               class="details-link">
+
+                                <span>View Details</span>
+
+                                <i class="bi bi-arrow-right"></i>
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+
+            <div class="empty-state-icon">
+                <i class="bi bi-person-badge"></i>
+            </div>
+
+            <div class="empty-state-title">
+                No roles available
+            </div>
+
+            <p class="empty-state-text">
+                No application roles were supplied by the Roles controller.
+            </p>
+
+        </div>
+    }
+
+
+    @* =========================================================
+       INFORMATION PANEL
+       ========================================================= *@
+
+    <div class="information-panel mt-4">
+
+        <div class="information-icon">
+            <i class="bi bi-info-circle"></i>
+        </div>
+
+        <div>
+
+            <div class="information-title">
+                Role security information
+            </div>
+
+            <p class="information-text">
+                This page displays the HR system role definitions.
+                User access to individual HR functions is managed separately
+                from the User Permissions page.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>

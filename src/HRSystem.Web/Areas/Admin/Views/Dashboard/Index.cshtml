@@ -1,0 +1,1102 @@
+﻿@{
+    ViewData["Title"] = "Admin Control Panel";
+}
+
+<style>
+    /* =========================================================
+       ADMIN DASHBOARD
+       Professional Green HR Theme
+       ========================================================= */
+
+    .admin-dashboard {
+        --primary: #198754;
+        --primary-dark: #146c43;
+        --primary-darker: #0f5132;
+        --primary-light: #e8f5ee;
+        --dark: #1f2937;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --background: #f8faf9;
+    }
+
+    /* =========================================================
+       WELCOME HEADER
+       ========================================================= */
+
+    .admin-dashboard .welcome-panel {
+        background: linear-gradient(135deg, #198754 0%, #0f5132 100%);
+        border-radius: 18px;
+        color: #fff;
+        padding: 30px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(25, 135, 84, .20);
+    }
+
+    .admin-dashboard .welcome-panel::before {
+        content: "";
+        position: absolute;
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.05);
+        right: 100px;
+        bottom: -100px;
+    }
+
+    .admin-dashboard .welcome-panel::after {
+        content: "";
+        position: absolute;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.08);
+        right: -70px;
+        top: -90px;
+    }
+
+    .admin-dashboard .welcome-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .admin-dashboard .welcome-label {
+        display: flex;
+        align-items: center;
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+
+    .admin-dashboard .welcome-title {
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.3;
+        margin-bottom: 7px;
+    }
+
+    .admin-dashboard .welcome-text {
+        color: rgba(255,255,255,.85);
+        max-width: 750px;
+        margin-bottom: 0;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    /* =========================================================
+       SECTION HEADINGS
+       ========================================================= */
+
+    .admin-dashboard .section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .admin-dashboard .section-title {
+        color: var(--dark);
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+
+    .admin-dashboard .section-description {
+        color: var(--muted);
+        font-size: 13.5px;
+        margin-bottom: 0;
+    }
+
+    /* =========================================================
+       MODULE CARDS
+       ========================================================= */
+
+    .admin-dashboard .module-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px;
+        height: 100%;
+        position: relative;
+
+        display: flex;
+        flex-direction: column;
+
+        transition:
+            transform .2s ease,
+            box-shadow .2s ease,
+            border-color .2s ease;
+    }
+
+    .admin-dashboard .module-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 30px rgba(0,0,0,.08);
+        border-color: #b7dfc9;
+    }
+
+    .admin-dashboard .icon-box {
+        width: 52px;
+        height: 52px;
+        min-width: 52px;
+
+        border-radius: 13px;
+
+        background: var(--primary-light);
+        color: var(--primary);
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        font-size: 23px;
+
+        margin-bottom: 18px;
+    }
+
+    .admin-dashboard .module-title {
+        color: var(--dark);
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .admin-dashboard .module-description {
+        color: var(--muted);
+        font-size: 13.5px;
+        line-height: 1.6;
+        margin-bottom: 18px;
+
+        flex-grow: 1;
+    }
+
+    /* =========================================================
+       MODULE LINKS
+       ========================================================= */
+
+    .admin-dashboard .module-link {
+        color: var(--primary);
+        font-weight: 600;
+        text-decoration: none;
+        font-size: 14px;
+
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+
+        transition: color .2s ease;
+    }
+
+    .admin-dashboard .module-link:hover {
+        color: var(--primary-dark);
+    }
+
+    /* =========================================================
+       ROLE PANEL
+       ========================================================= */
+
+    .admin-dashboard .role-panel {
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: #fff;
+        overflow: hidden;
+    }
+
+    .admin-dashboard .role-panel-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid var(--border);
+        background: #fff;
+    }
+
+    .admin-dashboard .role-header-content {
+        display: flex;
+        align-items: center;
+    }
+
+    .admin-dashboard .role-header-content .icon-box {
+        margin-bottom: 0;
+        margin-right: 14px;
+    }
+
+    /* =========================================================
+       ROLE TABLE
+       ========================================================= */
+
+    .admin-dashboard .role-table {
+        margin-bottom: 0;
+    }
+
+    .admin-dashboard .role-table th {
+        color: #64748b;
+        background: #f8fafc;
+
+        font-size: 11px;
+        font-weight: 700;
+
+        text-transform: uppercase;
+        letter-spacing: .3px;
+
+        border-bottom: 1px solid var(--border);
+
+        padding: 14px 18px;
+        white-space: nowrap;
+    }
+
+    .admin-dashboard .role-table td {
+        padding: 15px 18px;
+        vertical-align: middle;
+        border-color: #f1f5f9;
+        font-size: 14px;
+    }
+
+    .admin-dashboard .role-table tbody tr:hover {
+        background-color: #fbfdfc;
+    }
+
+    /* =========================================================
+       ROLE BADGES
+       ========================================================= */
+
+    .admin-dashboard .role-badge {
+        display: inline-block;
+        border-radius: 20px;
+        padding: 6px 11px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .admin-dashboard .badge-superadmin {
+        color: #991b1b;
+        background: #fee2e2;
+    }
+
+    .admin-dashboard .badge-admin {
+        color: #166534;
+        background: #dcfce7;
+    }
+
+    .admin-dashboard .badge-manager {
+        color: #92400e;
+        background: #fef3c7;
+    }
+
+    .admin-dashboard .badge-employee {
+        color: #374151;
+        background: #f3f4f6;
+    }
+
+    .admin-dashboard .small-muted {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 3px;
+    }
+
+    .admin-dashboard .access-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+        background: #22c55e;
+        margin-right: 6px;
+    }
+
+    /* =========================================================
+       FOOTER
+       ========================================================= */
+
+    .admin-dashboard .dashboard-footer {
+        color: #94a3b8;
+        font-size: 12px;
+        text-align: center;
+        padding-top: 22px;
+    }
+
+    /* =========================================================
+       TABLET
+       ========================================================= */
+
+    @@media (max-width: 991.98px) {
+
+        .admin-dashboard {
+            padding-left: 10px !important;
+            padding-right: 10px !important;
+        }
+
+        .admin-dashboard .welcome-panel {
+            padding: 25px;
+        }
+
+        .admin-dashboard .welcome-title {
+            font-size: 25px;
+        }
+
+        .admin-dashboard .module-card {
+            padding: 20px;
+        }
+    }
+
+    /* =========================================================
+       MOBILE
+       ========================================================= */
+
+    @@media (max-width: 767.98px) {
+
+        .admin-dashboard {
+            padding-top: 15px !important;
+            padding-left: 8px !important;
+            padding-right: 8px !important;
+        }
+
+        /* Header */
+
+        .admin-dashboard .welcome-panel {
+            padding: 20px;
+            border-radius: 14px;
+        }
+
+        .admin-dashboard .welcome-title {
+            font-size: 22px;
+        }
+
+        .admin-dashboard .welcome-text {
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .admin-dashboard .welcome-panel::after {
+            width: 150px;
+            height: 150px;
+
+            right: -65px;
+            top: -55px;
+        }
+
+        .admin-dashboard .welcome-panel::before {
+            display: none;
+        }
+
+        /* Sections */
+
+        .admin-dashboard .section-heading {
+            display: block;
+        }
+
+        .admin-dashboard .section-title {
+            font-size: 17px;
+        }
+
+        .admin-dashboard .section-description {
+            font-size: 13px;
+        }
+
+        /* Cards */
+
+        .admin-dashboard .module-card {
+            padding: 18px;
+            border-radius: 14px;
+        }
+
+        .admin-dashboard .module-card:hover {
+            transform: none;
+        }
+
+        .admin-dashboard .icon-box {
+            width: 46px;
+            height: 46px;
+            min-width: 46px;
+
+            font-size: 20px;
+
+            margin-bottom: 14px;
+        }
+
+        .admin-dashboard .module-title {
+            font-size: 16px;
+        }
+
+        .admin-dashboard .module-description {
+            font-size: 13px;
+            min-height: auto;
+            margin-bottom: 14px;
+        }
+
+        /* Mobile buttons */
+
+        .admin-dashboard .module-link {
+            width: 100%;
+
+            padding: 10px 12px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            background: #f0f9f4;
+
+            border-radius: 8px;
+        }
+
+        .admin-dashboard .module-link:hover {
+            background: #e2f5ea;
+        }
+
+        /* Roles */
+
+        .admin-dashboard .role-panel {
+            border-radius: 14px;
+        }
+
+        .admin-dashboard .role-panel-header {
+            padding: 15px;
+        }
+
+        .admin-dashboard .role-table {
+            min-width: 650px;
+        }
+
+        .admin-dashboard .role-table th {
+            padding: 12px;
+            font-size: 11px;
+        }
+
+        .admin-dashboard .role-table td {
+            padding: 12px;
+            font-size: 13px;
+        }
+
+        .admin-dashboard .small-muted {
+            font-size: 12px;
+        }
+    }
+
+    /* =========================================================
+       SMALL MOBILE
+       ========================================================= */
+
+    @@media (max-width: 575.98px) {
+
+        .admin-dashboard {
+            padding-left: 5px !important;
+            padding-right: 5px !important;
+        }
+
+        .admin-dashboard .welcome-panel {
+            padding: 18px;
+        }
+
+        .admin-dashboard .welcome-title {
+            font-size: 20px;
+        }
+
+        .admin-dashboard .welcome-text {
+            font-size: 12.5px;
+        }
+
+        .admin-dashboard .module-card {
+            padding: 16px;
+        }
+
+        .admin-dashboard .module-link {
+            padding: 11px 12px;
+        }
+
+        .admin-dashboard .role-panel-header {
+            padding: 14px;
+        }
+
+        .admin-dashboard .role-header-content .icon-box {
+            margin-right: 10px;
+        }
+    }
+
+    /* =========================================================
+       VERY SMALL MOBILE
+       ========================================================= */
+
+    @@media (max-width: 375px) {
+
+        .admin-dashboard .welcome-title {
+            font-size: 19px;
+        }
+
+        .admin-dashboard .welcome-panel {
+            padding: 16px;
+        }
+
+        .admin-dashboard .module-card {
+            padding: 15px;
+        }
+
+        .admin-dashboard .section-title {
+            font-size: 16px;
+        }
+    }
+
+</style>
+
+
+<div class="container-fluid py-4 admin-dashboard">
+
+    @* =========================================================
+       WELCOME HEADER
+       ========================================================= *@
+
+    <div class="welcome-panel mb-3 mb-lg-4">
+
+        <div class="welcome-content">
+
+            <div class="welcome-label">
+                <i class="bi bi-shield-check fs-5 me-2"></i>
+                HR Administration
+            </div>
+
+            <div class="welcome-title">
+                Admin Control Panel
+            </div>
+            <div class="mt-2">
+
+    <span class="badge bg-light text-success me-2">
+        <i class="bi bi-person-circle me-1"></i>
+        @ViewBag.CurrentUserName
+    </span>
+
+    <span class="badge bg-light text-success">
+        <i class="bi bi-shield-check me-1"></i>
+        @ViewBag.CurrentRole
+    </span>
+
+</div>
+            <p class="welcome-text">
+                Manage users, security roles, access permissions and
+                HR system administration from one central location.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    @* =========================================================
+       SYSTEM ADMINISTRATION
+       ========================================================= *@
+
+    <div class="section-heading">
+
+        <div>
+
+            <div class="section-title">
+                System Administration
+            </div>
+
+            <p class="section-description">
+                Manage users, roles and security permissions.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="row g-3 g-lg-4 mb-4">
+
+        @* ================= USER MANAGEMENT ================= *@
+
+        <div class="col-12 col-sm-6 col-xl-3">
+
+            <div class="module-card">
+
+                <div class="icon-box">
+                    <i class="bi bi-people"></i>
+                </div>
+
+                <div class="module-title">
+                    User Management
+                </div>
+
+                <div class="module-description">
+                    Manage application users, employee accounts
+                    and system access.
+                </div>
+
+                <a asp-area="Admin"
+                   asp-controller="Users"
+                   asp-action="Index"
+                   class="module-link">
+
+                    <span>Manage Users</span>
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        @* ================= ROLE MANAGEMENT ================= *@
+
+        <div class="col-12 col-sm-6 col-xl-3">
+
+            <div class="module-card">
+
+                <div class="icon-box">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+
+                <div class="module-title">
+                    Role Management
+                </div>
+
+                <div class="module-description">
+                    Configure SuperAdmin, Admin,
+                    Manager and Employee roles.
+                </div>
+
+                <a asp-area="Admin"
+                   asp-controller="Roles"
+                   asp-action="Index"
+                   class="module-link">
+
+                    <span>Manage Roles</span>
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        @* ================= USER PERMISSIONS ================= *@
+
+        <div class="col-12 col-sm-6 col-xl-3">
+
+            <div class="module-card">
+
+                <div class="icon-box">
+                    <i class="bi bi-shield-lock"></i>
+                </div>
+
+                <div class="module-title">
+                    User Permissions
+                </div>
+
+                <div class="module-description">
+                    Control individual access to available
+                    HR system functionality.
+                </div>
+
+                <a asp-area="Admin"
+                   asp-controller="UserPermissions"
+                   asp-action="Index"
+                   class="module-link">
+
+                    <span>Manage Permissions</span>
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        @* ================= ACCESS CONTROL ================= *@
+
+        <div class="col-12 col-sm-6 col-xl-3">
+
+            <div class="module-card">
+
+                <div class="icon-box">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+
+                <div class="module-title">
+                    Access Control
+                </div>
+
+                <div class="module-description">
+                    Review system roles and authorized
+                    application functionality.
+                </div>
+
+                <a asp-area="Admin"
+                   asp-controller="Roles"
+                   asp-action="Index"
+                   class="module-link">
+
+                    <span>Access Control</span>
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    @* =========================================================
+       HR MODULES
+       ========================================================= *@
+
+    <div class="section-heading mt-4">
+
+        <div>
+
+            <div class="section-title">
+                HR Modules
+            </div>
+
+            <p class="section-description">
+                Quick access to the main Human Resources functions.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="row g-3 g-lg-4 mb-5">
+
+
+        @* ================= EMPLOYEES ================= *@
+
+        <div class="col-12 col-sm-6 col-xl-3">
+
+            <div class="module-card">
+
+                <div class="icon-box">
+                    <i class="bi bi-person-lines-fill"></i>
+                </div>
+
+                <div class="module-title">
+                    Employees
+                </div>
+
+                <div class="module-description">
+                    View and manage employee information
+                    and employee records.
+                </div>
+
+                <a asp-area=""
+                   asp-controller="Employees"
+                   asp-action="Index"
+                   class="module-link">
+
+                    <span>Open Employees</span>
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        @* ================= LEAVE ================= *@
+
+        <div class="col-12 col-sm-6 col-xl-3">
+
+            <div class="module-card">
+
+                <div class="icon-box">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+
+                <div class="module-title">
+                    Leave Requests
+                </div>
+
+                <div class="module-description">
+                    Review employee leave requests
+                    and approval workflow.
+                </div>
+
+                <a asp-area=""
+                   asp-controller="Leave"
+                   asp-action="Index"
+                   class="module-link">
+
+                    <span>Open Leave</span>
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        @* ================= MISSIONS ================= *@
+
+        <div class="col-12 col-sm-6 col-xl-3">
+
+            <div class="module-card">
+
+                <div class="icon-box">
+                    <i class="bi bi-briefcase"></i>
+                </div>
+
+                <div class="module-title">
+                    Missions
+                </div>
+
+                <div class="module-description">
+                    Manage employee missions
+                    and manager approvals.
+                </div>
+
+                <a asp-area=""
+                   asp-controller="Missions"
+                   asp-action="Index"
+                   class="module-link">
+
+                    <span>Open Missions</span>
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        @* ================= PERMISSIONS ================= *@
+
+        <div class="col-12 col-sm-6 col-xl-3">
+
+            <div class="module-card">
+
+                <div class="icon-box">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+
+                <div class="module-title">
+                    Permissions
+                </div>
+
+                <div class="module-description">
+                    Manage employee permission requests
+                    and approval workflow.
+                </div>
+
+                <a asp-area=""
+                   asp-controller="Permissions"
+                   asp-action="Index"
+                   class="module-link">
+
+                    <span>Open Permissions</span>
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    @* =========================================================
+       SECURITY ROLES
+       ========================================================= *@
+
+    <div class="role-panel">
+
+        <div class="role-panel-header">
+
+            <div class="role-header-content">
+
+                <div class="icon-box">
+                    <i class="bi bi-shield-lock"></i>
+                </div>
+
+                <div>
+
+                    <div class="section-title mb-0">
+                        Security Roles
+                    </div>
+
+                    <div class="small-muted">
+                        Current HR system access levels
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table role-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Role</th>
+                        <th>Description</th>
+                        <th>Access Level</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @* SUPER ADMIN *@
+
+                    <tr>
+
+                        <td>
+
+                            <span class="role-badge badge-superadmin">
+                                SuperAdmin
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <strong>System Administrator</strong>
+
+                            <div class="small-muted">
+                                Full administration and security management.
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            <span class="access-dot"></span>
+
+                            Full Access
+
+                        </td>
+
+                    </tr>
+
+
+                    @* ADMIN *@
+
+                    <tr>
+
+                        <td>
+
+                            <span class="role-badge badge-admin">
+                                Admin
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <strong>HR Administrator</strong>
+
+                            <div class="small-muted">
+                                HR operations and employee request administration.
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            <span class="access-dot"></span>
+
+                            Administrative
+
+                        </td>
+
+                    </tr>
+
+
+                    @* MANAGER *@
+
+                    <tr>
+
+                        <td>
+
+                            <span class="role-badge badge-manager">
+                                Manager
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <strong>Department Manager</strong>
+
+                            <div class="small-muted">
+                                Review and approve employee requests.
+                            </div>
+
+                        </td>
+
+                        <td>
+                            Department Access
+                        </td>
+
+                    </tr>
+
+
+                    @* EMPLOYEE *@
+
+                    <tr>
+
+                        <td>
+
+                            <span class="role-badge badge-employee">
+                                Employee
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <strong>Employee Self Service</strong>
+
+                            <div class="small-muted">
+                                Submit and monitor personal HR requests.
+                            </div>
+
+                        </td>
+
+                        <td>
+                            Personal Access
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    @* =========================================================
+       FOOTER
+       ========================================================= *@
+
+    <div class="dashboard-footer">
+
+        <i class="bi bi-shield-check me-1"></i>
+
+        HR Management System • Administration Control Panel
+
+    </div>
+
+</div>
